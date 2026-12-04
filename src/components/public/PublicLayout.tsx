@@ -9,8 +9,8 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 import { LanguageSwitch } from './LanguageSwitch';
 import { destinationGuides } from '../../data/destinationGuides';
 
-type SectionId = 'home' | 'trips' | 'gallery' | 'about' | 'contact';
-const SECTION_ORDER: SectionId[] = ['home', 'trips', 'gallery', 'about', 'contact'];
+type SectionId = 'home' | 'trips' | 'stories' | 'gallery' | 'about' | 'contact';
+const SECTION_ORDER: SectionId[] = ['home', 'trips', 'stories', 'gallery', 'about', 'contact'];
 
 export function PublicLayout({
   children,
@@ -101,6 +101,7 @@ export function PublicLayout({
   ];
 
   const endNavItems: Array<{ id: SectionId; label: string; stagger: string }> = [
+    { id: 'stories', label: messages.nav.stories, stagger: '-translate-y-2.5' },
     { id: 'about', label: messages.nav.about, stagger: 'translate-y-2.5' },
     { id: 'contact', label: messages.nav.contact, stagger: '-translate-y-2.5' },
   ];
@@ -159,7 +160,7 @@ export function PublicLayout({
               <Menu className="w-6 h-6" />
             </button>
 
-            <nav className="hidden md:flex items-center gap-7 lg:gap-9 xl:gap-12">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-7 xl:gap-9">
               {startNavItems.map((item) => (
                 <Link
                   key={item.id}
@@ -184,7 +185,7 @@ export function PublicLayout({
 
           {/* End side (end nav links hugging the logo + AR/EN & CTA at far end) */}
           <div className="flex items-center justify-end md:justify-between gap-3 lg:gap-5 min-w-0">
-            <nav className="hidden md:flex items-center gap-7 lg:gap-9 xl:gap-12">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-7 xl:gap-9">
               {endNavItems.map((item) => (
                 <Link
                   key={item.id}
