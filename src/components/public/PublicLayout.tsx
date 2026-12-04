@@ -7,6 +7,7 @@ import { usePublicData } from '../PublicDataContext';
 import { buildWhatsAppUrl, isSafeExternalHttpsUrl } from '../../shared/format';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { LanguageSwitch } from './LanguageSwitch';
+import { destinationGuides } from '../../data/destinationGuides';
 
 type SectionId = 'home' | 'trips' | 'gallery' | 'about' | 'contact';
 const SECTION_ORDER: SectionId[] = ['home', 'trips', 'gallery', 'about', 'contact'];
@@ -333,6 +334,27 @@ export function PublicLayout({
                     </Link>
                   </li>
                 ))}
+              </ul>
+
+              <h2 className="mt-8 text-sm font-bold text-white mb-3">
+                {messages.nav.destinations}
+              </h2>
+              <ul className="space-y-1.5 text-sm text-white/75">
+                {destinationGuides.map((guide) => {
+                  const guideName = t(guide.name);
+                  return (
+                    <li key={guide.slug}>
+                      <Link
+                        to={`/${locale}/destinations/${guide.slug}`}
+                        lang={guideName.isFallbackAr ? 'ar' : undefined}
+                        dir={guideName.isFallbackAr ? 'rtl' : undefined}
+                        className="inline-flex min-h-[32px] items-center hover:text-white transition-colors"
+                      >
+                        {guideName.text}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

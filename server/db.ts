@@ -13,6 +13,7 @@ import type {
   TripWithRelations,
 } from '../src/shared/types.ts';
 import { getSupabaseAdmin, supabaseAbortSignal } from './supabase.ts';
+import { getTripDiscovery } from '../src/data/discovery.ts';
 
 const CACHE_TTL_MS = 1_000;
 
@@ -1067,6 +1068,9 @@ export function buildLandingPayload(
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((trip) => {
       const destination = destinationMap.get(trip.destinationId) ?? null;
+      const destinationCard = destination
+        ? { name: destination.name, slug: destination.slug }
+        : null;
       return {
         id: trip.id,
         slug: trip.slug,
@@ -1078,8 +1082,15 @@ export function buildLandingPayload(
         priceAmount: trip.priceAmount,
         pricePrefix: trip.pricePrefix,
         priceUnit: trip.priceUnit,
-        destination: destination ? { name: destination.name, slug: destination.slug } : null,
+        destination: destinationCard,
         images: (tripImagesByTrip.get(trip.id) ?? []).slice(0, LANDING_TRIP_IMAGE_LIMIT),
+        ...getTripDiscovery({
+          slug: trip.slug,
+          destination: destinationCard,
+          seasons: trip.seasons,
+          themes: trip.themes,
+          departureCity: trip.departureCity,
+        }),
       };
     });
 
@@ -1102,7 +1113,18 @@ export function buildTripPayload(
   db: ContentDatabaseSchema,
   slug: string
 ): TripWithRelations | null {
-  return hydrateTrips(db, false).find((trip) => trip.slug === slug) ?? null;
+  const trip = hydrateTrips(db, false).find((item) => item.slug === slug);
+  if (!trip) return null;
+  return {
+    ...trip,
+    ...getTripDiscovery({
+      slug: trip.slug,
+      destination: trip.destination,
+      seasons: trip.seasons,
+      themes: trip.themes,
+      departureCity: trip.departureCity,
+    }),
+  };
 }
 
 /** Paged gallery for the landing page "Show more" button. */

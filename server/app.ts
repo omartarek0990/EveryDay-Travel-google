@@ -8,6 +8,7 @@ import { createApiRouter } from './routes.ts';
 import { handleRobotsTxt, handleSitemapXml } from './seo.ts';
 import { getSupabaseUrl, isSupabaseConfigured } from './supabase.ts';
 import { ensureLocalUploadDir } from './storage.ts';
+import { getDestinationGuide } from '../src/data/destinationGuides.ts';
 
 const HTML_CACHE_CONTROL = 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
 const HTML_FAILSAFE_CACHE_CONTROL = 'public, max-age=0, s-maxage=5';
@@ -103,6 +104,11 @@ export function createApp() {
         }
       }
 
+      const destinationMatch = /^\/(?:ar|en)\/destinations\/([^/]+)\/?$/.exec(req.path);
+      const destinationGuide = destinationMatch
+        ? getDestinationGuide(decodeURIComponent(destinationMatch[1]))
+        : null;
+
       const rendered = safeRenderShell({
         template,
         locale,
@@ -110,12 +116,21 @@ export function createApp() {
         path: req.path,
         landing,
         trip,
+        destinationGuide,
         supabaseOrigin: isSupabaseConfigured() ? getSupabaseUrl() : null,
       });
 
       if (!rendered.injected) {
         servePlainShell(res, template);
         return;
+      }
+
+      // Unknown destination guides are not indexable pages. Return a real 404
+      // while still serving the app shell so the client-side not-found screen
+      // renders normally.
+      if (destinationMatch && !destinationGuide) {
+        res.status(404);
+        res.setHeader('X-Robots-Tag', 'noindex');
       }
 
       res.setHeader('Cache-Control', HTML_CACHE_CONTROL);

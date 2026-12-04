@@ -8,11 +8,14 @@ import { HeroSlideshow } from '../../components/public/HeroSlideshow';
 import { HomeGallery } from '../../components/public/HomeGallery';
 import { PublicLayout } from '../../components/public/PublicLayout';
 import { SeoHead } from '../../components/public/SeoHead';
+import { SeasonalDiscovery } from '../../components/public/SeasonalDiscovery';
+import { TravelersStories } from '../../components/public/TravelersStories';
 import { TripCard } from '../../components/public/TripCard';
 import { WhatsAppIcon } from '../../components/public/WhatsAppIcon';
 import { buildWhatsAppUrl, isSafeExternalHttpsUrl } from '../../shared/format';
 import { prefetchTripDetail } from '../../lib/prefetch';
 import { useHideAppLoader } from '../../lib/appLoader';
+import { homeSectionOrder, type HomeSectionId } from '../../data/discovery';
 
 const TRIPS_PAGE_SIZE = 12;
 
@@ -122,22 +125,25 @@ export function HomePage() {
     ...(settings.email ? { email: settings.email } : {}),
   };
 
-  return (
-    <PublicLayout transparentHeaderOnTop>
-      <SeoHead jsonLd={orgJsonLd} />
-
-      {/* 1. Home / Hero Section */}
-      <div id="home">
+  const sections: Partial<Record<HomeSectionId, React.ReactNode>> = {
+    home: (
+      <div id="home" key="home">
         <HeroSlideshow settings={settings} heroImages={heroImages} />
       </div>
+    ),
 
-      {/* 2. Trips Section (with destination filter pills) */}
-      <section id="trips" className="scroll-mt-20 md:scroll-mt-24 py-16 sm:py-24 bg-surface">
+    escapes:
+      data.trips.length > 0 ? <SeasonalDiscovery key="escapes" trips={data.trips} /> : null,
+
+    trips: settings.showTripsSection ? (
+      <section
+        key="trips"
+        id="trips"
+        className="scroll-mt-20 md:scroll-mt-24 py-16 sm:py-24 bg-surface"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-8">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
-              {messages.nav.trips}
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">{messages.nav.trips}</h2>
             {tripsIntro.text && (
               <p
                 lang={tripsIntro.isFallbackAr ? 'ar' : undefined}
@@ -227,9 +233,13 @@ export function HomePage() {
           )}
         </div>
       </section>
+    ) : null,
 
-      {/* 3. Gallery Section (full gallery with Lightbox) */}
+    stories: <TravelersStories key="stories" />,
+
+    gallery: settings.showGallerySection ? (
       <section
+        key="gallery"
         id="gallery"
         className="cv-auto scroll-mt-20 md:scroll-mt-24 py-16 sm:py-24 bg-surface-alt border-y border-border"
       >
@@ -258,9 +268,10 @@ export function HomePage() {
           )}
         </div>
       </section>
+    ) : null,
 
-      {/* 4. About Us Section (story + 4-pillar banner + Why everyDay) */}
-      <section id="about" className="cv-auto scroll-mt-20 md:scroll-mt-24 bg-surface">
+    about: (
+      <section key="about" id="about" className="cv-auto scroll-mt-20 md:scroll-mt-24 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-12 sm:pb-14">
           <div className="max-w-3xl">
             <h2
@@ -323,9 +334,11 @@ export function HomePage() {
           </div>
         )}
       </section>
+    ),
 
-      {/* 5. Contact Us Section */}
+    contact: settings.showContactSection ? (
       <section
+        key="contact"
         id="contact"
         className="cv-auto scroll-mt-20 md:scroll-mt-24 py-16 sm:py-24 bg-surface-alt border-t border-border"
       >
@@ -358,7 +371,9 @@ export function HomePage() {
                     <WhatsAppIcon className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-ink">{messages.contact.whatsappLabel}</h3>
+                    <h3 className="text-lg font-bold text-ink">
+                      {messages.contact.whatsappLabel}
+                    </h3>
                     <p className="mt-1 text-sm text-brand-600 font-semibold">
                       {messages.actions.whatsappUs}
                     </p>
@@ -376,7 +391,10 @@ export function HomePage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-ink">{messages.contact.phoneLabel}</h3>
-                    <p className="mt-1 text-base text-brand-600 font-semibold tabular-nums" dir="ltr">
+                    <p
+                      className="mt-1 text-base text-brand-600 font-semibold tabular-nums"
+                      dir="ltr"
+                    >
                       {settings.phone}
                     </p>
                   </div>
@@ -496,6 +514,16 @@ export function HomePage() {
           </div>
         </div>
       </section>
+    ) : null,
+  };
+
+  return (
+    <PublicLayout transparentHeaderOnTop>
+      <SeoHead jsonLd={orgJsonLd} />
+
+      {homeSectionOrder.map((id) => (
+        <React.Fragment key={id}>{sections[id]}</React.Fragment>
+      ))}
     </PublicLayout>
   );
 }

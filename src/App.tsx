@@ -15,6 +15,9 @@ const AdminApp = lazy(() => import('./admin/AdminApp'));
 const TripDetailPage = lazy(() =>
   import('./pages/public/TripDetailPage').then((module) => ({ default: module.TripDetailPage }))
 );
+const DestinationPage = lazy(() =>
+  import('./pages/public/DestinationPage').then((module) => ({ default: module.DestinationPage }))
+);
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -110,6 +113,14 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route
+              path="destinations/:slug"
+              element={
+                <Suspense fallback={<TripDetailSkeleton />}>
+                  <DestinationPage />
+                </Suspense>
+              }
+            />
             <Route path="gallery" element={<Navigate to="/ar#gallery" replace />} />
             <Route path="about" element={<Navigate to="/ar#about" replace />} />
             <Route path="contact" element={<Navigate to="/ar#contact" replace />} />
@@ -124,6 +135,14 @@ export default function App() {
               element={
                 <Suspense fallback={<TripDetailSkeleton />}>
                   <TripDetailPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="destinations/:slug"
+              element={
+                <Suspense fallback={<TripDetailSkeleton />}>
+                  <DestinationPage />
                 </Suspense>
               }
             />

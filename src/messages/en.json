@@ -2,6 +2,7 @@
   "nav": {
     "home": "Home",
     "trips": "Trips",
+    "destinations": "Destinations",
     "gallery": "Gallery",
     "about": "About us",
     "contact": "Contact us"
@@ -24,7 +25,10 @@
     "close": "Close",
     "previous": "Previous",
     "next": "Next",
-    "menu": "Menu"
+    "menu": "Menu",
+    "reserveSpot": "Reserve your spot",
+    "viewTrip": "View trip",
+    "exploreDestination": "Explore destination"
   },
   "trip": {
     "itinerary": "Itinerary",
@@ -46,7 +50,44 @@
     "noTripsYet": "No trips yet",
     "noTripsInDest": "No trips are currently listed for this destination.",
     "featuresTitle": "Trip highlights",
-    "detailsTitle": "About this trip"
+    "detailsTitle": "About this trip",
+    "overview": "Overview",
+    "notIncluded": "Not included",
+    "accommodation": "Accommodation",
+    "faq": "Frequently asked questions",
+    "booking": "Booking",
+    "bookingTitle": "Reserve your spot",
+    "bookingNote": "We confirm availability and payment details directly before your seat is reserved.",
+    "reserveSpot": "Reserve your spot",
+    "askOnWhatsApp": "Ask on WhatsApp",
+    "destinationGuide": "Destination guide",
+    "visitDestinationGuide": "Read the {destination} travel guide",
+    "seatsLeftLabel": "Only {count} seats left"
+  },
+  "escapes": {
+    "title": "Find your next escape",
+    "subtitle": "Start with the season, the weekend or the kind of landscape you are craving.",
+    "categoryAria": "Trip ideas for {category}"
+  },
+  "stories": {
+    "title": "Travelers’ stories",
+    "subtitle": "Why travelers choose everyDay — in their own words.",
+    "disclaimer": "Stories shared by travelers with our permission. Photos are only shown when a traveler has agreed.",
+    "carouselLabel": "Traveler reviews",
+    "ratingAria": "{rating} out of 5 stars",
+    "photoAlt": "Traveler photo from {destination}",
+    "viewTrip": "View this trip"
+  },
+  "destinations": {
+    "title": "Destination guides",
+    "subtitle": "Plan around the place, not just the price: when to go, what to see and which trips fit.",
+    "bestTime": "Best time to visit",
+    "availableTrips": "Available trips",
+    "relatedGallery": "Photos from this destination",
+    "noTrips": "No trips are currently listed for this destination. Ask us about upcoming departures.",
+    "exploreOther": "Explore other destinations",
+    "travelGuide": "Travel guide",
+    "backToTrips": "Browse all trips"
   },
   "sections": {
     "latestTrips": "Latest trips",
@@ -79,6 +120,10 @@
   },
   "empty": {
     "gallery": "No photos in the gallery yet."
+  },
+  "gallery": {
+    "altFallback": "A photo from an everyDay trip in Egypt",
+    "opensPhoto": "Open photo: {caption}"
   },
   "footer": {
     "quickLinks": "Quick links",

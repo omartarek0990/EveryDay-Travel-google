@@ -7,7 +7,14 @@ import type {
   PublicLandingPayload,
   TripWithRelations,
 } from '../src/shared/types.ts';
+import type { DestinationGuide } from '../src/data/destinationGuides.ts';
 import { imageProps } from '../src/lib/image-url.ts';
+import {
+  buildDestinationJsonLd,
+  buildDestinationSeo,
+  buildTripJsonLd,
+  buildTripSeo,
+} from '../src/shared/seo.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -129,7 +136,20 @@ export interface RenderShellOptions {
   path: string;
   landing: PublicLandingPayload;
   trip?: TripWithRelations | null;
+  destinationGuide?: DestinationGuide | null;
   supabaseOrigin?: string | null;
+}
+
+/** First gallery image linked to a destination guide, else the hero image. */
+function pickDestinationImage(
+  guide: DestinationGuide,
+  landing: PublicLandingPayload
+): ImageRecord | null {
+  for (const id of guide.galleryImageIds) {
+    const image = landing.gallery.items.find((item) => item.id === id)?.image;
+    if (image) return image;
+  }
+  return pickHeroImage(landing);
 }
 
 function localized(
@@ -149,17 +169,57 @@ function localized(
  * try/catch and falls back to the untouched template.
  */
 export function renderShell(options: RenderShellOptions): string {
-  const { template, locale, origin, path: routePath, landing, trip } = options;
+  const { template, locale, origin, path: routePath, landing, trip, destinationGuide } = options;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const settings = landing.settings;
-  const title = trip
-    ? `${localized(trip.title, locale)} | ${localized(settings.seoTitle, locale)}`
-    : localized(settings.seoTitle, locale);
-  const description = trip
-    ? localized(trip.tagline, locale) || localized(trip.description, locale)
-    : localized(settings.seoDescription, locale);
-  const coverImage = trip?.images[0]?.image ?? pickHeroImage(landing);
+  const brand = localized(settings.companyName, locale);
+
+  let title = localized(settings.seoTitle, locale);
+  let description = localized(settings.seoDescription, locale);
+  let coverImage: ImageRecord | null = pickHeroImage(landing);
+  let jsonLd: Record<string, unknown> | null = null;
+
+  if (trip) {
+    const seo = buildTripSeo(trip, {
+      locale,
+      brand,
+      origin,
+      path: routePath,
+    });
+    title = seo.title;
+    description = seo.description;
+    coverImage = trip.images[0]?.image ?? coverImage;
+    jsonLd = buildTripJsonLd(trip, { locale, brand, origin, path: routePath });
+  } else if (destinationGuide) {
+    const destinationCover = pickDestinationImage(destinationGuide, landing);
+    const seo = buildDestinationSeo(destinationGuide, {
+      locale,
+      brand,
+      origin,
+      path: routePath,
+      imageUrl: destinationCover?.url ?? null,
+      tripCount: landing.trips.filter((trip) => trip.destination?.slug === destinationGuide.slug)
+        .length,
+    });
+    title = seo.title;
+    description = seo.description;
+    coverImage = destinationCover ?? coverImage;
+    jsonLd = buildDestinationJsonLd(destinationGuide, {
+      locale,
+      brand,
+      origin,
+      path: routePath,
+      imageUrl: destinationCover?.url ?? null,
+      trips: landing.trips
+        .filter((trip) => trip.destination?.slug === destinationGuide.slug)
+        .map((trip) => ({
+          name: localized(trip.title, locale),
+          url: `${origin}/${locale}/trips/${encodeURIComponent(trip.slug)}`,
+          priceAmount: trip.priceAmount,
+        })),
+    });
+  }
 
   const siteData = escapeJsonForScript(JSON.stringify(trip ? { ...landing, trip } : landing));
 
@@ -174,6 +234,11 @@ export function renderShell(options: RenderShellOptions): string {
     heroPreloadLinks(pickHeroImage(landing)),
     supabasePreconnect(options.supabaseOrigin ?? null),
     `<script id="site-data" type="application/json">${siteData}</script>`,
+    jsonLd
+      ? `<script id="everyday-jsonld" type="application/ld+json">${escapeJsonForScript(
+          JSON.stringify(jsonLd)
+        )}</script>`
+      : '',
   ]
     .filter(Boolean)
     .join('\n    ');

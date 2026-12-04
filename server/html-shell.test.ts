@@ -5,6 +5,7 @@ import type {
   TripWithRelations,
 } from '../src/shared/types.ts';
 import { renderShell, safeRenderShell } from './html-shell.ts';
+import { getDestinationGuide } from '../src/data/destinationGuides.ts';
 
 const template = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -159,17 +160,34 @@ describe('HTML shell injection', () => {
 
   it('gives trip routes the trip title, description and cover image', () => {
     const html = renderShell({ ...base, path: '/ar/trips/siwa-oasis', trip: trip() });
-    expect(html).toContain('<title>واحة سيوة | عنوان الموقع</title>');
+    expect(html).toContain('واحة سيوة | رحلة 3 أيام في مصر | إفري داي');
     expect(html).toContain('مغامرة في الصحراء');
     expect(html).toContain('property="og:image" content="https://example.com/assets/img/trip_cover-w1200.webp"');
     expect(html).toContain('hreflang="en" href="https://example.com/en/trips/siwa-oasis"');
     expect(html).toContain('"slug":"siwa-oasis"');
+    expect(html).toContain('id="everyday-jsonld"');
+    expect(html).toContain('"@type":"TouristTrip"');
   });
 
   it('keeps the canonical URL per locale and route', () => {
     const html = renderShell({ ...base, locale: 'en', path: '/en/trips/siwa-oasis' });
     expect(html).toContain('<link rel="canonical" href="https://example.com/en/trips/siwa-oasis">');
     expect(html).toContain('hreflang="ar" href="https://example.com/ar/trips/siwa-oasis"');
+  });
+
+  it('renders destination guide metadata and structured data', () => {
+    const guide = getDestinationGuide('siwa');
+    expect(guide).not.toBeNull();
+    const html = renderShell({
+      ...base,
+      locale: 'en',
+      path: '/en/destinations/siwa',
+      destinationGuide: guide,
+    });
+    expect(html).toContain('Siwa Travel Guide');
+    expect(html).toContain('<link rel="canonical" href="https://example.com/en/destinations/siwa">');
+    expect(html).toContain('id="everyday-jsonld"');
+    expect(html).toContain('"@type":"TouristDestination"');
   });
 
   it('falls back to the plain template when the template is missing', () => {

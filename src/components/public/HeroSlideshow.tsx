@@ -4,6 +4,7 @@ import { useI18n } from '../I18nProvider';
 import type { HeroImageRecord, SiteSettings } from '../../shared/types';
 import { ResilientImage } from '../ResilientImage';
 import { imageProps } from '../../lib/image-url';
+import { buildHeroImageAlt } from '../../data/mediaAlt';
 import { hideAppLoader } from '../../lib/appLoader';
 
 /** Runs `callback` when the browser is idle, with a timeout for busy devices. */
@@ -27,7 +28,7 @@ export function HeroSlideshow({
   settings: SiteSettings;
   heroImages: HeroImageRecord[];
 }) {
-  const { dir, t } = useI18n();
+  const { dir, t, locale } = useI18n();
   const [activeIdx, setActiveIdx] = useState(0);
   const [prevIdx, setPrevIdx] = useState<number | null>(null);
   const [transitionMode, setTransitionMode] = useState<'fade' | 'slide'>('fade');
@@ -165,7 +166,7 @@ export function HeroSlideshow({
           <ResilientImage
             key={`prev-${prevImage.id}`}
             image={prevImage}
-            alt={heroTitle.text}
+            alt={buildHeroImageAlt(prevImage, locale)}
             loading="eager"
             sizes="100vw"
             maxWidth={2000}
@@ -187,7 +188,7 @@ export function HeroSlideshow({
           >
             <ResilientImage
               image={activeImage}
-              alt={heroTitle.text}
+              alt={buildHeroImageAlt(activeImage, locale)}
               imgRef={activeIdx === 0 ? firstSlideImgRef : undefined}
               loading={activeIdx === 0 ? 'eager' : 'lazy'}
               fetchPriority={activeIdx === 0 ? 'high' : 'auto'}

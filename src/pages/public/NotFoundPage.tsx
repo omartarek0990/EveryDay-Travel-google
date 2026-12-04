@@ -12,7 +12,7 @@ export function NotFoundPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title={messages.notFound.title} />
+      <SeoHead title={messages.notFound.title} noIndex />
       <section className="py-20 sm:py-28">
         <div className="max-w-lg mx-auto px-4 text-center space-y-5">
           <span className="inline-block text-5xl font-extrabold text-brand-600 tabular-nums">

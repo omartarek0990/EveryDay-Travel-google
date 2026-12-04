@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { getDb, hydrateTrips } from './db.ts';
+import { destinationGuideSlugs } from '../src/data/destinationGuides.ts';
 
 function getSiteOrigin(req: Request): string {
   const configured = process.env.APP_URL || process.env.VITE_SITE_URL;
@@ -64,6 +65,21 @@ export function handleSitemapXml(req: Request, res: Response): void {
         `  <url>\n` +
           `    <loc>${escapeXml(loc)}</loc>\n` +
           `    <lastmod>${escapeXml(trip.updatedAt)}</lastmod>\n` +
+          `    <xhtml:link rel="alternate" hreflang="ar" href="${escapeXml(`${origin}/ar${p}`)}" />\n` +
+          `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${origin}/en${p}`)}" />\n` +
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/ar${p}`)}" />\n` +
+          `  </url>`
+      );
+    }
+  }
+
+  for (const slug of destinationGuideSlugs) {
+    const p = `/destinations/${encodeURIComponent(slug)}`;
+    for (const locale of ['ar', 'en'] as const) {
+      const loc = `${origin}/${locale}${p}`;
+      urls.push(
+        `  <url>\n` +
+          `    <loc>${escapeXml(loc)}</loc>\n` +
           `    <xhtml:link rel="alternate" hreflang="ar" href="${escapeXml(`${origin}/ar${p}`)}" />\n` +
           `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${origin}/en${p}`)}" />\n` +
           `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/ar${p}`)}" />\n` +

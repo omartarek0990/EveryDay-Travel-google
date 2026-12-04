@@ -2,6 +2,7 @@ import React from 'react';
 import { ResilientImage } from '../ResilientImage';
 import { useI18n } from '../I18nProvider';
 import type { GalleryImageRecord } from '../../shared/types';
+import { buildGalleryAlt } from '../../shared/seo';
 
 /**
  * One mosaic tile. The caption stays visible on touch devices and brightens on
@@ -25,9 +26,11 @@ export function GalleryItem({
   index: number;
   onOpen: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const caption = item.caption ? t(item.caption) : null;
-  const label = caption?.text || '';
+  // Captions are editorial rather than required in the dashboard. Images still
+  // need useful, localized text when one has not been supplied yet.
+  const label = buildGalleryAlt(caption?.text, locale);
 
   return (
     <button

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useI18n } from '../I18nProvider';
 import { buildWhatsAppUrl, formatCurrencyEGP, formatDaysCount } from '../../shared/format';
+import { buildTripImageAlt } from '../../shared/seo';
 import type { SiteSettings, TripCardData } from '../../shared/types';
 import { ResilientImage } from '../ResilientImage';
 import { prefetchTripDetail } from '../../lib/prefetch';
@@ -130,7 +131,7 @@ function TripCardBase({
                 {shouldLoad && (
                   <ResilientImage
                     image={item.image}
-                    alt={title.text}
+                    alt={buildTripImageAlt(trip, locale, idx)}
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     maxWidth={1200}
@@ -141,7 +142,12 @@ function TripCardBase({
             );
           })
         ) : (
-          <ResilientImage src={null} alt={title.text} className="w-full h-full" aspectClass="aspect-[4/3]" />
+          <ResilientImage
+            src={null}
+            alt={buildTripImageAlt(trip, locale)}
+            className="w-full h-full"
+            aspectClass="aspect-[4/3]"
+          />
         )}
 
         {/* Gradient scrim: enough contrast for white text, image still visible */}

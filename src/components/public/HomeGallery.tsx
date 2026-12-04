@@ -4,6 +4,7 @@ import { usePublicData } from '../PublicDataContext';
 import { GalleryItem } from './GalleryItem';
 import type { GalleryImageRecord, GalleryPagePayload } from '../../shared/types';
 import type { LightboxItem } from './Lightbox';
+import { buildGalleryAlt } from '../../shared/seo';
 
 // Only downloaded when a visitor actually opens a photo.
 const Lightbox = lazy(() => import('./Lightbox').then((module) => ({ default: module.Lightbox })));
@@ -21,9 +22,8 @@ export function HomeGallery({
   items: GalleryImageRecord[];
   total: number;
 }) {
-  const { t, messages } = useI18n();
+  const { t, messages, locale } = useI18n();
   const { data } = usePublicData();
-  const companyName = data ? t(data.settings.companyName).text : '';
   const [all, setAll] = useState<GalleryImageRecord[]>(items);
   const [visibleCount, setVisibleCount] = useState(GALLERY_PAGE_SIZE);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -60,7 +60,7 @@ export function HomeGallery({
     const caption = item.caption ? t(item.caption) : null;
     return {
       url: item.image?.url || '',
-      alt: caption?.text || companyName,
+      alt: buildGalleryAlt(caption?.text, locale),
       caption: caption?.text,
       captionIsFallbackAr: caption?.isFallbackAr,
       image: item.image ?? null,

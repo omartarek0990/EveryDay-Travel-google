@@ -2,6 +2,7 @@
   "nav": {
     "home": "الرئيسية",
     "trips": "الرحلات",
+    "destinations": "الوجهات",
     "gallery": "معرض الصور",
     "about": "من نحن",
     "contact": "تواصل معنا"
@@ -24,7 +25,10 @@
     "close": "إغلاق",
     "previous": "السابق",
     "next": "التالي",
-    "menu": "القائمة"
+    "menu": "القائمة",
+    "reserveSpot": "احجز مكانك",
+    "viewTrip": "عرض الرحلة",
+    "exploreDestination": "اكتشف الوجهة"
   },
   "trip": {
     "itinerary": "برنامج الرحلة",
@@ -46,7 +50,44 @@
     "noTripsYet": "لا توجد رحلات بعد",
     "noTripsInDest": "لا توجد رحلات متاحة لهذه الوجهة حالياً.",
     "featuresTitle": "تشمل الرحلة",
-    "detailsTitle": "تفاصيل الرحلة"
+    "detailsTitle": "تفاصيل الرحلة",
+    "overview": "نظرة عامة",
+    "notIncluded": "غير مشمول",
+    "accommodation": "الإقامة",
+    "faq": "أسئلة شائعة",
+    "booking": "الحجز",
+    "bookingTitle": "احجز مكانك",
+    "bookingNote": "نؤكد لك توفر المكان وتفاصيل الدفع مباشرة قبل تثبيت الحجز.",
+    "reserveSpot": "احجز مكانك",
+    "askOnWhatsApp": "اسأل على واتساب",
+    "destinationGuide": "دليل الوجهة",
+    "visitDestinationGuide": "اقرأ دليل السفر إلى {destination}",
+    "seatsLeftLabel": "باقي {count} مقاعد فقط"
+  },
+  "escapes": {
+    "title": "اكتشف رحلتك القادمة",
+    "subtitle": "ابدأ بالموسم أو عطلة نهاية الأسبوع أو نوع الطبيعة اللي نفسك فيها.",
+    "categoryAria": "أفكار رحلات لـ {category}"
+  },
+  "stories": {
+    "title": "تجارب مسافرينا",
+    "subtitle": "لماذا يختار المسافرون everyDay — بكلماتهم.",
+    "disclaimer": "تجارب شاركها المسافرون بموافقتهم. لا نعرض صوراً شخصية إلا بعد موافقة صاحبها.",
+    "carouselLabel": "تقييمات المسافرين",
+    "ratingAria": "تقييم {rating} من 5 نجوم",
+    "photoAlt": "صورة مسافر من {destination}",
+    "viewTrip": "عرض هذه الرحلة"
+  },
+  "destinations": {
+    "title": "أدلة الوجهات",
+    "subtitle": "خطط للمكان قبل السعر: أفضل وقت للزيارة، وأهم المعالم، والرحلات المناسبة.",
+    "bestTime": "أفضل وقت للزيارة",
+    "availableTrips": "الرحلات المتاحة",
+    "relatedGallery": "صور من هذه الوجهة",
+    "noTrips": "لا توجد رحلات متاحة لهذه الوجهة حالياً. اسألنا عن المواعيد القادمة.",
+    "exploreOther": "اكتشف وجهات أخرى",
+    "travelGuide": "دليل السفر",
+    "backToTrips": "تصفح كل الرحلات"
   },
   "sections": {
     "latestTrips": "أحدث الرحلات",
@@ -79,6 +120,10 @@
   },
   "empty": {
     "gallery": "لا توجد صور في المعرض بعد."
+  },
+  "gallery": {
+    "altFallback": "صورة من رحلات everyDay داخل مصر",
+    "opensPhoto": "افتح الصورة: {caption}"
   },
   "footer": {
     "quickLinks": "روابط سريعة",

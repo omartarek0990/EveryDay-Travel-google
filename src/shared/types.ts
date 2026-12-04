@@ -12,6 +12,23 @@ export type PricePrefix = 'NONE' | 'STARTING_FROM';
 export type PriceUnit = 'PER_PERSON' | 'PER_TRIP' | 'NONE';
 export type TripStatus = 'DRAFT' | 'PUBLISHED' | 'HIDDEN';
 export type ActivityPricing = 'FREE' | 'EXTRA_COST';
+export type TripSeason = 'winter' | 'spring' | 'summer' | 'autumn';
+export type TripTheme =
+  | 'weekend'
+  | 'beach'
+  | 'desert'
+  | 'culture'
+  | 'family'
+  | 'adventure';
+
+/** Optional discovery fields used by the home seasonal sections. */
+export interface TripDiscoveryFields {
+  seasons?: TripSeason[];
+  themes?: TripTheme[];
+  departureCity?: string | null;
+  /** Only render "seats left" when the owner actually has this number. */
+  seatsLeft?: number | null;
+}
 
 export interface UserRecord {
   id: string;
@@ -149,7 +166,7 @@ export interface OptionalActivityRecord {
   priceAmount: number | null;
 }
 
-export interface TripRecord {
+export interface TripRecord extends TripDiscoveryFields {
   id: string;
   slug: string;
   title: LocalizedText;
@@ -197,7 +214,7 @@ export interface PublicSitePayload {
 }
 
 /** Everything a trip card needs — no itinerary, activities or long description. */
-export interface TripCardData {
+export interface TripCardData extends TripDiscoveryFields {
   id: string;
   slug: string;
   title: LocalizedText;
