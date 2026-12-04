@@ -8,7 +8,6 @@ import { HeroSlideshow } from '../../components/public/HeroSlideshow';
 import { HomeGallery } from '../../components/public/HomeGallery';
 import { PublicLayout } from '../../components/public/PublicLayout';
 import { SeoHead } from '../../components/public/SeoHead';
-import { SeasonalDiscovery } from '../../components/public/SeasonalDiscovery';
 import { TravelersStories } from '../../components/public/TravelersStories';
 import { TripCard } from '../../components/public/TripCard';
 import { WhatsAppIcon } from '../../components/public/WhatsAppIcon';
@@ -131,9 +130,6 @@ export function HomePage() {
         <HeroSlideshow settings={settings} heroImages={heroImages} />
       </div>
     ),
-
-    escapes:
-      data.trips.length > 0 ? <SeasonalDiscovery key="escapes" trips={data.trips} /> : null,
 
     trips: settings.showTripsSection ? (
       <section

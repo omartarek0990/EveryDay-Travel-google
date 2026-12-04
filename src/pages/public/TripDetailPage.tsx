@@ -673,10 +673,10 @@ export function TripDetailPage() {
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link
-                    to={`/${locale}#escapes`}
+                    to={`/${locale}#trips`}
                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-surface-alt px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-600"
                   >
-                    <span>{messages.escapes.title}</span>
+                    <span>{messages.actions.viewAllTrips}</span>
                     {dir === 'rtl' ? (
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     ) : (
