@@ -97,11 +97,11 @@ export function PublicLayout({
   const startNavItems: Array<{ id: SectionId; label: string; stagger: string }> = [
     { id: 'home', label: messages.nav.home, stagger: '-translate-y-2.5' },
     { id: 'trips', label: messages.nav.trips, stagger: 'translate-y-2.5' },
-    { id: 'gallery', label: messages.nav.gallery, stagger: '-translate-y-2.5' },
+    { id: 'stories', label: messages.nav.stories, stagger: '-translate-y-2.5' },
   ];
 
   const endNavItems: Array<{ id: SectionId; label: string; stagger: string }> = [
-    { id: 'stories', label: messages.nav.stories, stagger: '-translate-y-2.5' },
+    { id: 'gallery', label: messages.nav.gallery, stagger: '-translate-y-2.5' },
     { id: 'about', label: messages.nav.about, stagger: 'translate-y-2.5' },
     { id: 'contact', label: messages.nav.contact, stagger: '-translate-y-2.5' },
   ];
