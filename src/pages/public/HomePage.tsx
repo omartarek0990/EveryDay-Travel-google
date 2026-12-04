@@ -163,7 +163,7 @@ export function HomePage() {
                   setSelectedDestSlug('all');
                   setVisibleTripsCount(TRIPS_PAGE_SIZE);
                 }}
-                className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
+                className={`inline-flex min-h-[44px] items-center px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
                   selectedDestSlug === 'all'
                     ? 'bg-brand-600 text-white'
                     : 'bg-surface-alt text-ink hover:bg-brand-100 hover:text-brand-700 border border-border'
@@ -187,7 +187,7 @@ export function HomePage() {
                       setSelectedDestSlug(dest.slug);
                       setVisibleTripsCount(TRIPS_PAGE_SIZE);
                     }}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
                       isSelected
                         ? 'bg-brand-600 text-white'
                         : 'bg-surface-alt text-ink hover:bg-brand-100 hover:text-brand-700 border border-border'

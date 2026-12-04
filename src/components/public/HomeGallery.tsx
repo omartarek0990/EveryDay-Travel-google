@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useI18n } from '../I18nProvider';
 import { usePublicData } from '../PublicDataContext';
-import { ResilientImage } from '../ResilientImage';
+import { GalleryItem } from './GalleryItem';
 import type { GalleryImageRecord, GalleryPagePayload } from '../../shared/types';
 import type { LightboxItem } from './Lightbox';
 
@@ -69,37 +69,17 @@ export function HomeGallery({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {shown.map((item, idx) => {
-          const caption = item.caption ? t(item.caption) : null;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLightboxIdx(idx)}
-              className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-surface border border-border text-start"
-            >
-              <ResilientImage
-                image={item.image}
-                alt={caption?.text || companyName}
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                maxWidth={1200}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-              {caption?.text && (
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent">
-                  <p
-                    lang={caption.isFallbackAr ? 'ar' : undefined}
-                    dir={caption.isFallbackAr ? 'rtl' : undefined}
-                    className="text-sm font-medium text-white line-clamp-2"
-                  >
-                    {caption.text}
-                  </p>
-                </div>
-              )}
-            </button>
-          );
-        })}
+      {/* Mosaic: fixed row height + per-tile spans. Mobile keeps two simple
+          columns; the large tile spans both. */}
+      <div className="grid auto-rows-[132px] grid-cols-2 gap-3 sm:auto-rows-[168px] sm:grid-cols-4 lg:auto-rows-[190px] lg:gap-4">
+        {shown.map((item, idx) => (
+          <GalleryItem
+            key={item.id}
+            item={item}
+            index={idx}
+            onOpen={() => setLightboxIdx(idx)}
+          />
+        ))}
       </div>
 
       {hasMore && (
@@ -108,7 +88,7 @@ export function HomeGallery({
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="px-6 py-3 rounded-xl border border-border bg-surface hover:bg-surface-alt text-ink font-semibold text-sm transition-colors disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center px-6 py-3 rounded-xl border border-border bg-surface hover:bg-surface-alt text-ink font-semibold text-sm transition-colors disabled:opacity-60"
           >
             {messages.actions.showMore}
           </button>

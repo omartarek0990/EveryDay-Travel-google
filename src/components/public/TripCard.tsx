@@ -1,13 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useI18n } from '../I18nProvider';
-import { buildWhatsAppUrl, formatDaysCount, formatTripPrice } from '../../shared/format';
+import { buildWhatsAppUrl, formatCurrencyEGP, formatDaysCount } from '../../shared/format';
 import type { SiteSettings, TripCardData } from '../../shared/types';
 import { ResilientImage } from '../ResilientImage';
 import { prefetchTripDetail } from '../../lib/prefetch';
+import { TripTrustSignals } from './TripTrustSignals';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
+/**
+ * Trip card, in visual order:
+ *   1. photo + title
+ *   2. the facts that decide a booking (duration, price)
+ *   3. trust signals (what the price includes)
+ *   4. primary CTA + a quiet secondary WhatsApp link
+ *
+ * The long feature list moved out of the card: it lives on the trip page.
+ */
 function TripCardBase({
   trip,
   settings,
@@ -24,14 +34,12 @@ function TripCardBase({
   const images = trip.images;
   const total = images.length;
   const title = t(trip.title);
-  const tagline = t(trip.tagline);
   const badge = trip.badge ? t(trip.badge) : null;
   const destName = trip.destination ? t(trip.destination.name) : null;
 
+  const tripPath = `/${locale}/trips/${trip.slug}`;
   const tripUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/${locale}/trips/${trip.slug}`
-      : `/${locale}/trips/${trip.slug}`;
+    typeof window !== 'undefined' ? `${window.location.origin}${tripPath}` : tripPath;
 
   const whatsappUrl = settings.whatsapp
     ? buildWhatsAppUrl(
@@ -42,20 +50,22 @@ function TripCardBase({
       )
     : null;
 
-  const priceText = formatTripPrice(
-    {
-      priceAmount: trip.priceAmount,
-      pricePrefix: trip.pricePrefix,
-      priceUnit: trip.priceUnit,
-    },
-    locale,
-    {
-      startingFrom: messages.trip.startingFrom,
-      perPerson: messages.trip.perPerson,
-      perTrip: messages.trip.perTrip,
-      contactForPrice: messages.trip.contactForPrice,
-    }
-  );
+  const priceValue =
+    trip.priceAmount === null || trip.priceAmount === undefined
+      ? messages.trip.contactForPrice
+      : formatCurrencyEGP(trip.priceAmount, locale);
+  const priceLabel =
+    trip.pricePrefix === 'STARTING_FROM' ? messages.trip.startingFrom : messages.trip.price;
+  const unitLabel =
+    trip.priceUnit === 'PER_PERSON'
+      ? messages.trip.perPerson
+      : trip.priceUnit === 'PER_TRIP'
+        ? messages.trip.perTrip
+        : '';
+
+  const inclusions = trip.features
+    .map((feature) => t(feature).text)
+    .filter((text) => text.length > 0);
 
   const goTo = (nextIdx: number) => {
     if (total <= 1) return;
@@ -77,21 +87,20 @@ function TripCardBase({
   };
 
   return (
-    <Link
-      to={`/${locale}/trips/${trip.slug}`}
-      onMouseEnter={prefetchTripDetail}
-      onFocus={prefetchTripDetail}
-      onClick={(e) => {
-        if (didSwipe.current) {
-          e.preventDefault();
-          didSwipe.current = false;
-        }
-      }}
-      className="group h-full flex flex-col rounded-2xl bg-surface border border-border overflow-hidden transition-shadow duration-200 hover:shadow-md"
-    >
-      {/* 4:3 Image Slider */}
-      <div
-        className="relative aspect-[4/3] w-full overflow-hidden bg-surface-alt"
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-[box-shadow,border-color] duration-200 focus-within:border-brand-600/40 hover:border-brand-600/30 hover:shadow-md">
+      {/* 1. Photo + title (one clear link target) */}
+      <Link
+        to={tripPath}
+        onMouseEnter={prefetchTripDetail}
+        onFocus={prefetchTripDetail}
+        onClick={(e) => {
+          if (didSwipe.current) {
+            e.preventDefault();
+            didSwipe.current = false;
+          }
+        }}
+        aria-label={title.text}
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-surface-alt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white"
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0].clientX;
           didSwipe.current = false;
@@ -125,7 +134,7 @@ function TripCardBase({
                     loading={idx === 0 ? 'eager' : 'lazy'}
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     maxWidth={1200}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    className="w-full h-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02]"
                   />
                 )}
               </div>
@@ -135,13 +144,12 @@ function TripCardBase({
           <ResilientImage src={null} alt={title.text} className="w-full h-full" aspectClass="aspect-[4/3]" />
         )}
 
-        {/* Scrim */}
+        {/* Gradient scrim: enough contrast for white text, image still visible */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-t from-black/80 via-black/25 to-black/10"
+          className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
         />
 
-        {/* Optional top-start badge */}
         {badge && badge.text && (
           <span
             lang={badge.isFallbackAr ? 'ar' : undefined}
@@ -152,10 +160,9 @@ function TripCardBase({
           </span>
         )}
 
-        {/* Slider counter & arrows */}
         {total > 1 && (
           <>
-            <span className="absolute top-3 end-3 z-30 px-2 py-0.5 rounded-md bg-black/55 text-white text-xs font-medium tabular-nums">
+            <span className="absolute top-3 end-3 z-30 px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-medium tabular-nums">
               {slideIdx + 1}/{total}
             </span>
 
@@ -163,7 +170,7 @@ function TripCardBase({
               type="button"
               onClick={handlePrev}
               aria-label={messages.actions.previous}
-              className="absolute top-1/2 start-2.5 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+              className="absolute top-1/2 start-2 -translate-y-1/2 z-30 h-11 w-11 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 sm:h-9 sm:w-9 transition-opacity duration-150"
             >
               {dir === 'rtl' ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
@@ -171,13 +178,13 @@ function TripCardBase({
               type="button"
               onClick={handleNext}
               aria-label={messages.actions.next}
-              className="absolute top-1/2 end-2.5 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+              className="absolute top-1/2 end-2 -translate-y-1/2 z-30 h-11 w-11 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 sm:h-9 sm:w-9 transition-opacity duration-150"
             >
               {dir === 'rtl' ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
 
             <div
-              className="absolute bottom-2.5 end-3 z-30 flex items-center gap-1"
+              className="absolute bottom-1.5 end-2 z-30 flex items-center"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -193,94 +200,118 @@ function TripCardBase({
                     goTo(idx);
                   }}
                   aria-label={`${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === slideIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/80'
-                  }`}
-                />
+                  // 44px tall hit area; the visual dot stays small
+                  className="flex h-11 w-6 items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 rounded-full transition-all duration-150 ${
+                      idx === slideIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/60'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           </>
         )}
 
-        {/* Title over bottom-start scrim */}
         <div className="absolute bottom-3 start-3 end-14 z-30 pointer-events-none">
-          {(destName?.text || trip.durationDays) && (
-            <div className="flex items-center gap-1.5 text-xs text-white/85 font-medium mb-1">
-              {destName?.text && <span>{destName.text}</span>}
-              {destName?.text && trip.durationDays && <span aria-hidden="true">·</span>}
-              {trip.durationDays && (
-                <span className="tabular-nums">{formatDaysCount(trip.durationDays, locale)}</span>
-              )}
+          {destName?.text && (
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-white/85">
+              <span>{destName.text}</span>
             </div>
           )}
           <h3
             lang={title.isFallbackAr ? 'ar' : undefined}
             dir={title.isFallbackAr ? 'rtl' : undefined}
-            className="text-lg font-bold text-white leading-snug line-clamp-2"
+            className="text-lg font-bold leading-snug text-white line-clamp-2"
           >
             {title.text}
           </h3>
         </div>
-      </div>
+      </Link>
 
-      {/* Card Body */}
-      <div className="p-5 flex-1 flex flex-col">
-        {tagline.text && (
-          <p
-            lang={tagline.isFallbackAr ? 'ar' : undefined}
-            dir={tagline.isFallbackAr ? 'rtl' : undefined}
-            className="text-sm italic text-muted leading-relaxed mb-4 line-clamp-2"
-          >
-            {tagline.text}
-          </p>
-        )}
-
-        <ul className="space-y-2 mb-5">
-          {trip.features.slice(0, 4).map((feat, idx) => {
-            const f = t(feat);
-            if (!f.text) return null;
-            return (
-              <li
-                key={idx}
-                lang={f.isFallbackAr ? 'ar' : undefined}
-                dir={f.isFallbackAr ? 'rtl' : undefined}
-                className="flex items-start gap-2 text-sm text-ink/90"
-              >
-                <Check className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <span className="line-clamp-2">{f.text}</span>
-              </li>
-            );
-          })}
-        </ul>
-
-        <div className="mt-auto pt-4 border-t border-border flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="block text-sm font-bold text-ink tabular-nums truncate">
-              {priceText}
-            </span>
+      {/* 2–4. Facts, trust, CTA */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
+          <div className="flex items-start gap-2 min-w-0">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+            <div className="min-w-0">
+              <dt className="text-[11px] font-medium text-muted">{messages.trip.duration}</dt>
+              <dd className="truncate text-sm font-bold tabular-nums text-ink">
+                {trip.durationDays ? formatDaysCount(trip.durationDays, locale) : '—'}
+              </dd>
+            </div>
           </div>
 
-          {whatsappUrl ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
+          <div className="flex items-start gap-2 min-w-0">
+            <span
+              className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center text-brand-600"
+              aria-hidden="true"
             >
-              <WhatsAppIcon className="w-4 h-4" />
-              <span>{messages.actions.askAboutTrip}</span>
-            </button>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-alt text-brand-700 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
-              {messages.actions.askAboutTrip}
+              <svg viewBox="0 0 16 16" fill="none" className="h-4 w-4">
+                <path
+                  d="M8 1.5 14 5v6l-6 3.5L2 11V5l6-3.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+                <path d="M8 8v6.5M8 8 2.2 5.2M8 8l5.8-2.8" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
             </span>
+            <div className="min-w-0">
+              <dt className="text-[11px] font-medium text-muted">{priceLabel}</dt>
+              <dd className="truncate text-sm font-bold tabular-nums text-ink">
+                {priceValue}
+                {unitLabel && trip.priceAmount !== null && trip.priceAmount !== undefined && (
+                  <span className="ms-1 text-[11px] font-medium text-muted">/ {unitLabel}</span>
+                )}
+              </dd>
+            </div>
+          </div>
+        </dl>
+
+        <TripTrustSignals inclusions={inclusions} className="mt-3.5" />
+
+        <div className="mt-auto flex items-center gap-3 pt-4">
+          <Link
+            to={tripPath}
+            onMouseEnter={prefetchTripDetail}
+            onFocus={prefetchTripDetail}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            <span>{messages.actions.viewItinerary}</span>
+            {dir === 'rtl' ? (
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            )}
+          </Link>
+
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-semibold text-brand-700 transition-colors duration-150 hover:text-brand-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{messages.actions.askQuestion}</span>
+              <span className="sr-only sm:hidden">{messages.actions.askQuestion}</span>
+            </a>
+          ) : (
+            // No WhatsApp number configured yet: keep a quiet secondary path to the contact section.
+            <Link
+              to={`/${locale}#contact`}
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-semibold text-brand-700 transition-colors duration-150 hover:text-brand-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              <span className="hidden sm:inline">{messages.actions.askQuestion}</span>
+              <span className="sr-only sm:hidden">{messages.actions.askQuestion}</span>
+            </Link>
           )}
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
 

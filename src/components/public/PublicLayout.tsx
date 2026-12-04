@@ -6,6 +6,7 @@ import { useI18n } from '../I18nProvider';
 import { usePublicData } from '../PublicDataContext';
 import { buildWhatsAppUrl, isSafeExternalHttpsUrl } from '../../shared/format';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { LanguageSwitch } from './LanguageSwitch';
 
 type SectionId = 'home' | 'trips' | 'gallery' | 'about' | 'contact';
 const SECTION_ORDER: SectionId[] = ['home', 'trips', 'gallery', 'about', 'contact'];
@@ -19,7 +20,7 @@ export function PublicLayout({
   transparentHeaderOnTop?: boolean;
   hideFloatingWhatsApp?: boolean;
 }) {
-  const { locale, messages, t, switchLocalePath } = useI18n();
+  const { locale, messages, t } = useI18n();
   const { data } = usePublicData();
   const location = useLocation();
   const navigate = useNavigate();
@@ -128,20 +129,21 @@ export function PublicLayout({
   };
 
   const navLinkClass = (isActive: boolean, stagger: string) =>
-    `inline-flex items-center text-sm md:text-[15px] lg:text-base font-semibold whitespace-nowrap shrink-0 transition-transform duration-150 py-1 border-b-2 ${stagger} ${
+    `inline-flex items-center text-sm md:text-[15px] lg:text-base font-semibold whitespace-nowrap shrink-0 transition-transform duration-150 py-2.5 border-b-2 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${stagger} ${
       isActive
         ? 'text-white border-white'
-        : 'text-white/90 border-transparent hover:text-white hover:border-white/50'
+        : 'text-white/85 border-transparent hover:text-white hover:border-white/50'
     }`;
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-ink">
-      {/* Header: Centered Logo with staggered zigzag links clustered on both sides */}
+      {/* Header: centered logo, staggered links. Transparent over the hero, dark
+          glassmorphism once the page scrolls (never the old solid orange bar). */}
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${
+        className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ${
           isTransparent
-            ? 'bg-ink sm:bg-transparent sm:bg-gradient-to-b sm:from-black/75 sm:via-black/40 sm:to-transparent'
-            : 'bg-brand-600 shadow-sm'
+            ? 'bg-[rgba(20,14,10,0.9)] sm:bg-transparent sm:bg-gradient-to-b sm:from-black/60 sm:via-black/25 sm:to-transparent sm:border-b sm:border-transparent'
+            : 'border-b border-white/10 bg-[rgba(28,20,14,0.72)] shadow-[0_1px_2px_rgba(0,0,0,0.10)] backdrop-blur-[12px] supports-[backdrop-filter]:bg-[rgba(28,20,14,0.68)]'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 md:h-24 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-7 lg:gap-11 xl:gap-14">
@@ -195,35 +197,14 @@ export function PublicLayout({
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center bg-black/25 rounded-lg p-0.5 text-xs font-semibold">
-                <Link
-                  to={switchLocalePath('ar')}
-                  className={`px-2 py-1.5 rounded-md whitespace-nowrap transition-colors ${
-                    locale === 'ar'
-                      ? 'bg-white text-brand-700'
-                      : 'text-white/90 hover:text-white'
-                  }`}
-                >
-                  AR
-                </Link>
-                <Link
-                  to={switchLocalePath('en')}
-                  className={`px-2 py-1.5 rounded-md whitespace-nowrap transition-colors ${
-                    locale === 'en'
-                      ? 'bg-white text-brand-700'
-                      : 'text-white/90 hover:text-white'
-                  }`}
-                >
-                  EN
-                </Link>
-              </div>
+              <LanguageSwitch />
 
               {whatsappUrl ? (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 bg-white text-brand-700 hover:bg-brand-100 transition-colors"
+                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 bg-white text-brand-700 hover:bg-brand-100 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span>{messages.actions.contactUs}</span>
@@ -232,7 +213,7 @@ export function PublicLayout({
                 <Link
                   to={getSectionHref('contact')}
                   onClick={(e) => handleSectionClick(e, 'contact')}
-                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 bg-white text-brand-700 hover:bg-brand-100 transition-colors"
+                  className="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 bg-white text-brand-700 hover:bg-brand-100 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span>{messages.actions.contactUs}</span>
                 </Link>
@@ -346,7 +327,7 @@ export function PublicLayout({
                     <Link
                       to={getSectionHref(item.id)}
                       onClick={(e) => handleSectionClick(e, item.id)}
-                      className="hover:text-white transition-colors"
+                      className="inline-flex min-h-[34px] items-center hover:text-white transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -361,7 +342,7 @@ export function PublicLayout({
                 {settings?.phone && (
                   <a
                     href={`tel:${settings.phone}`}
-                    className="flex items-center gap-2.5 hover:text-white transition-colors tabular-nums"
+                    className="inline-flex min-h-[34px] items-center gap-2.5 hover:text-white transition-colors tabular-nums"
                     dir="ltr"
                   >
                     <Phone className="w-4 h-4 text-brand-500 shrink-0" />
@@ -373,7 +354,7 @@ export function PublicLayout({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 hover:text-white transition-colors"
+                    className="inline-flex min-h-[34px] items-center gap-2.5 hover:text-white transition-colors"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-brand-500 shrink-0" />
                     <span>{messages.actions.whatsappUs}</span>
@@ -382,7 +363,7 @@ export function PublicLayout({
                 {settings?.email && (
                   <a
                     href={`mailto:${settings.email}`}
-                    className="flex items-center gap-2.5 hover:text-white transition-colors"
+                    className="inline-flex min-h-[34px] items-center gap-2.5 hover:text-white transition-colors"
                   >
                     <Mail className="w-4 h-4 text-brand-500 shrink-0" />
                     <span>{settings.email}</span>
@@ -402,7 +383,7 @@ export function PublicLayout({
                   <Link
                     to={getSectionHref('contact')}
                     onClick={(e) => handleSectionClick(e, 'contact')}
-                    className="inline-block text-white/75 hover:text-white underline underline-offset-4"
+                    className="inline-flex min-h-[34px] items-center text-white/75 hover:text-white underline underline-offset-4"
                   >
                     {messages.actions.contactUs}
                   </Link>
@@ -418,7 +399,7 @@ export function PublicLayout({
             >
               © {new Date().getFullYear()} {companyName.text}. {messages.footer.rights}.
             </p>
-            <Link to="/admin" className="text-white/45 hover:text-white/80 transition-colors">
+            <Link to="/admin" className="inline-flex min-h-[24px] items-center text-white/45 hover:text-white/80 transition-colors">
               {locale === 'ar' ? 'لوحة المالك' : 'Owner Portal'}
             </Link>
           </div>

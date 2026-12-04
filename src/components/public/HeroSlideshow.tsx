@@ -216,13 +216,26 @@ export function HeroSlideshow({
         />
       </div>
 
-      {/* Layer 2: Fixed Dark Scrim (tablet & desktop full-bleed overlay) */}
+      {/* Layer 2: gradient scrim — darkest at the top (behind the navbar) and at
+          the bottom (behind the copy), nearly clear in the middle so the photo
+          keeps its colours. A second, direction-aware gradient protects the text
+          column without flattening the image. */}
       <div
         aria-hidden="true"
-        className="hidden sm:block absolute inset-0 z-10"
+        className="hidden sm:block absolute inset-0 z-10 pointer-events-none"
         style={{
           background:
-            'linear-gradient(180deg, rgba(15,10,5,0.48) 0%, rgba(15,10,5,0.58) 55%, rgba(15,10,5,0.78) 100%)',
+            'linear-gradient(180deg, rgba(12,8,5,0.62) 0%, rgba(12,8,5,0.30) 24%, rgba(12,8,5,0.18) 52%, rgba(12,8,5,0.55) 82%, rgba(12,8,5,0.78) 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="hidden sm:block absolute inset-0 z-10 pointer-events-none"
+        style={{
+          background:
+            dir === 'rtl'
+              ? 'linear-gradient(270deg, rgba(12,8,5,0.55) 0%, rgba(12,8,5,0.20) 45%, rgba(12,8,5,0) 75%)'
+              : 'linear-gradient(90deg, rgba(12,8,5,0.55) 0%, rgba(12,8,5,0.20) 45%, rgba(12,8,5,0) 75%)',
         }}
       />
 
