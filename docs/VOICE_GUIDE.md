@@ -19,8 +19,10 @@ no third-party script.
 
 ## Behaviour
 
-1. The pin appears at the bottom **start** corner (the WhatsApp button uses the
-   end corner) with a bob and a ripple.
+1. The pin appears at the bottom **start** corner after the loader hides. It is
+   a little map-pin character with eyes and a mouth, gently wanders along the
+   bottom of the page, blinks, and moves its mouth while speaking (the walk
+   pauses while the bubble is open, on hover, and with reduced motion).
 2. A bubble opens with the welcome **text only** — nothing is spoken yet.
 3. The first tap on the pin or **Listen** unlocks the engine (browser autoplay
    rules) and speaks the welcome. The unlock flag is kept for the session.
@@ -31,13 +33,14 @@ no third-party script.
      current speech.
    - Trip page: entering a trip builds the script from the data the trip page
      already has (via `tripBridge`, no extra request).
-5. Controls: Listen / play / pause, mute, hide the bubble (Esc), and turn the
-   guide off permanently. A footer link (**شغّل المرشد / Turn on the guide**)
-   brings it back.
+5. Controls: Listen / play / pause, mute, and hide the bubble (X or Esc).
+   Hiding is **not** permanent: the pin stays on the page and a refresh brings
+   the welcome bubble back. Mute does persist.
 6. Language follows the site locale. Switching locale cancels speech, resets
    the session's spoken keys and restarts in the new language.
 7. Speech pauses when the tab is hidden and is cancelled on route change and
-   unmount. `prefers-reduced-motion` removes the bob, ripple and bubble pop.
+   unmount. `prefers-reduced-motion` removes the walk, bob, blink, mouth
+   movement, ripple and bubble pop.
 8. If `speechSynthesis` is missing or there is no voice for the locale, the
    bubble shows text only and hides Listen. An English script never uses an
    Arabic voice; parts with an empty English text are skipped.
@@ -69,13 +72,15 @@ templates there would push the public initial JS over its 1 KB gzip budget.
 
 | key | storage | meaning |
 | --- | --- | --- |
-| `everyday.guide.closed` | localStorage | `1` = the visitor turned the guide off |
 | `everyday.guide.muted` | localStorage | `1` = automatic narration is muted |
 | `everyday.guide.unlocked` | sessionStorage | `1` = the first tap unlocked audio |
 | `everyday.guide.spoken` | sessionStorage | JSON array of script keys already narrated |
 
-Keys in code: `GUIDE_CLOSED_KEY`, `GUIDE_MUTED_KEY`, `GUIDE_UNLOCKED_KEY`
+Keys in code: `GUIDE_MUTED_KEY` and `GUIDE_UNLOCKED_KEY`
 (`src/lib/guide/prefs.ts`) and `SPOKEN_KEY` (`src/lib/guide/spoken.ts`).
+There is intentionally no "closed" key: X only hides the bubble for this view.
+The default Arabic scripts and trip templates are Modern Standard Arabic, not
+Egyptian dialect.
 
 ## Browser limits
 

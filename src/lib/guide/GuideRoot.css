@@ -8,6 +8,7 @@
   --ed-ink: #231a12;
   --ed-surface: #ffffff;
   --ed-border: #e8dfd3;
+  --ed-roam: 1;
 }
 
 .ed-guide button {
@@ -111,10 +112,6 @@
   height: 2rem;
 }
 
-.ed-guide__icon--close {
-  margin-inline-start: auto;
-}
-
 .ed-guide__icon svg,
 .ed-guide__action svg {
   width: 1rem;
@@ -127,20 +124,33 @@
   flex: 1 1 8rem;
 }
 
-.ed-guide__pin-wrap {
+.ed-guide__roamer {
   pointer-events: auto;
   position: absolute;
   inset-inline-start: 1.25rem;
-  bottom: 1.25rem;
-  width: 3.25rem;
-  height: 3.25rem;
+  bottom: 1rem;
+  width: 3.4rem;
+  height: 4.2rem;
+  animation: ed-guide-roam 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Freeze the walk while the bubble is open or the pointer is on the pin. */
+.ed-guide[data-open='true'] .ed-guide__roamer,
+.ed-guide__roamer:hover,
+.ed-guide__roamer:focus-within {
+  animation-play-state: paused;
+  will-change: auto;
 }
 
 .ed-guide__ripple {
   position: absolute;
-  inset: 0;
-  border-radius: 999px;
+  left: 50%;
+  bottom: -0.1rem;
+  width: 2.4rem;
+  height: 0.8rem;
   border: 2px solid var(--ed-brand);
+  border-radius: 999px;
   opacity: 0;
   animation: ed-guide-ripple 2.8s ease-out infinite;
 }
@@ -149,52 +159,101 @@
   position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: var(--ed-brand);
-  color: #fff;
-  box-shadow: 0 10px 26px rgba(196, 80, 14, 0.35);
-  animation: ed-guide-bob 3s ease-in-out infinite;
+  background: none;
+  color: var(--ed-brand);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  filter: drop-shadow(0 8px 14px rgba(196, 80, 14, 0.35));
+  animation: ed-guide-bob 3.2s ease-in-out infinite;
   will-change: transform;
 }
 
 .ed-guide__pin:focus-visible {
-  outline-color: #fff;
-  outline-offset: 3px;
-}
-
-.ed-guide__pin:hover {
-  background: #a8420b;
+  outline: 2px solid var(--ed-ink);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
 }
 
 .ed-guide__pin svg {
-  width: 1.35rem;
-  height: 1.6rem;
+  width: 3rem;
+  height: 3.9rem;
+  overflow: visible;
+}
+
+.ed-guide__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ed-guide-blink 5.5s infinite;
+}
+
+.ed-guide__mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ed-guide__pin--talking .ed-guide__mouth {
+  animation: ed-guide-talk 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes ed-guide-roam {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  24% {
+    transform: translate(calc(var(--ed-roam) * 5.5rem), -0.4rem);
+  }
+  48% {
+    transform: translate(calc(var(--ed-roam) * 11rem), 0);
+  }
+  72% {
+    transform: translate(calc(var(--ed-roam) * 5.5rem), -0.5rem);
+  }
 }
 
 @keyframes ed-guide-bob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) rotate(-2deg);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes ed-guide-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes ed-guide-talk {
+  from {
+    transform: scaleY(0.55);
+  }
+  to {
+    transform: scaleY(1.35);
   }
 }
 
 @keyframes ed-guide-ripple {
   0% {
-    transform: scale(0.85);
-    opacity: 0.4;
+    transform: translateX(-50%) scale(0.7);
+    opacity: 0.45;
   }
   70% {
     opacity: 0;
   }
   100% {
-    transform: scale(1.9);
+    transform: translateX(-50%) scale(1.8);
     opacity: 0;
   }
 }
@@ -211,7 +270,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ed-guide__pin {
+  .ed-guide__roamer,
+  .ed-guide__pin,
+  .ed-guide__eyes,
+  .ed-guide__pin--talking .ed-guide__mouth {
     animation: none;
     will-change: auto;
   }

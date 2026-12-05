@@ -31,15 +31,15 @@ const script = (ar: string, en: string): LocalizedText => ({ ar, en, enManual: t
 
 export const DEFAULT_GUIDE_SCRIPTS: GuideScripts = {
   welcome: script(
-    'أهلاً بيك في everyDay للسياحة. أنا مرشدك. هاخدك في جولة سريعة وأحكيلك عن رحلاتنا داخل مصر. افتح أي رحلة وأنا أقولك تفاصيلها.',
+    'أهلاً بك في everyDay للسياحة. أنا مرشدك. سآخذك في جولة سريعة وأحدّثك عن رحلاتنا داخل مصر. افتح أي رحلة وسأشرح لك تفاصيلها.',
     'Welcome to everyDay Travel Agency. I am your guide. I will take you on a quick tour and tell you about our trips across Egypt. Open any trip and I will walk you through its details.'
   ),
   trips: script(
-    'دي رحلاتنا. اختار الوجهة اللي تعجبك، وافتح أي رحلة عشان تعرف برنامجها وسعرها.',
+    'هذه رحلاتنا. اختر الوجهة التي تعجبك، وافتح أي رحلة لتعرف برنامجها وسعرها.',
     'These are our trips. Pick a destination you like, and open any trip to see its program and price.'
   ),
   whyUs: script(
-    'ليه everyDay؟ برامج واضحة يوم بيوم، وأنشطة اختيارية تقدر تختار منها، وتواصل مباشر معانا.',
+    'لماذا everyDay؟ برامج واضحة يوماً بيوم، وأنشطة اختيارية يمكنك الاختيار منها، وتواصل مباشر معنا.',
     'Why everyDay? Clear day-by-day programs, optional activities you can choose from, and direct contact with us.'
   ),
   reviews: script(
@@ -47,15 +47,15 @@ export const DEFAULT_GUIDE_SCRIPTS: GuideScripts = {
     'Here are some traveler stories.'
   ),
   gallery: script(
-    'لحظات من رحلاتنا. اضغط على أي صورة عشان تكبّرها.',
+    'لحظات من رحلاتنا. اضغط على أي صورة لتكبيرها.',
     'Moments from our trips. Tap any photo to enlarge it.'
   ),
   contact: script(
-    'عندك سؤال؟ كلمنا على واتساب وهنساعدك تختار الرحلة المناسبة.',
+    'هل لديك سؤال؟ تواصل معنا على واتساب وسنساعدك في اختيار الرحلة المناسبة.',
     'Have a question? Message us on WhatsApp and we will help you choose the right trip.'
   ),
   about: script(
-    'إحنا everyDay للسياحة، متخصصين في الرحلات الداخلية داخل مصر.',
+    'نحن everyDay للسياحة، متخصصون في الرحلات الداخلية داخل مصر.',
     'We are everyDay Travel Agency, specialists in domestic trips across Egypt.'
   ),
 };

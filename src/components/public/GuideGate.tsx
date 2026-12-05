@@ -1,24 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { isAppLoaderHidden } from '../../lib/appLoader';
 
-type GuideComponent = React.ComponentType<{ onClose: () => void }>;
+type GuideComponent = React.ComponentType;
 
 /**
- * The lazy chunk must not even be requested when the dashboard disabled the
- * guide or the visitor closed it. `settings` must be loaded first (null = wait).
+ * The guide is shown whenever the dashboard enabled it. Closing the bubble does
+ * not disable it: the pin stays and a page refresh brings the welcome back.
  */
 export function shouldLoadGuide(
-  settings: { guideEnabled?: boolean } | null | undefined,
-  closed: boolean
+  settings: { guideEnabled?: boolean } | null | undefined
 ): boolean {
-  return Boolean(settings) && settings!.guideEnabled !== false && !closed;
+  return Boolean(settings) && settings!.guideEnabled !== false;
 }
 
 /**
  * The only guide code in the public initial bundle: wait for idle + a hidden
  * loader, then `import('../../lib/guide/GuideRoot')`.
  */
-export function GuideGate({ onClose }: { onClose: () => void }) {
+export function GuideGate() {
   const [Guide, setGuide] = useState<GuideComponent | null>(null);
 
   useEffect(() => {
@@ -65,5 +64,5 @@ export function GuideGate({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  return Guide ? <Guide onClose={onClose} /> : null;
+  return Guide ? <Guide /> : null;
 }

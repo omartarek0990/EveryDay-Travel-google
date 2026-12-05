@@ -137,7 +137,7 @@ describe('buildTripScript', () => {
     expect(script).toContain('البرنامج: الوصول والاستكشاف');
     expect(script).toContain('الباقي من البرنامج: يومان');
     expect(script).toContain('غروب الصحراء (مجاني)');
-    expect(script).toContain('ركوب الجمال (بمصاريف إضافية 500 جنيه مصري)');
+    expect(script).toContain('ركوب الجمال (بتكلفة إضافية 500 جنيه مصري)');
     expect(script).toContain('واتساب');
     expect(script).not.toContain('3500');
   });

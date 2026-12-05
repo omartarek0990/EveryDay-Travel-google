@@ -1,5 +1,4 @@
 /** Local persistence keys for the talking pin guide. */
-export const GUIDE_CLOSED_KEY = 'everyday.guide.closed';
 export const GUIDE_MUTED_KEY = 'everyday.guide.muted';
 export const GUIDE_UNLOCKED_KEY = 'everyday.guide.unlocked';
 
@@ -35,14 +34,6 @@ function writeSession(key: string, value: string | null): void {
   } catch {
     /* ignore */
   }
-}
-
-export function isGuideClosed(): boolean {
-  return readLocal(GUIDE_CLOSED_KEY) === '1';
-}
-
-export function setGuideClosed(closed: boolean): void {
-  writeLocal(GUIDE_CLOSED_KEY, closed ? '1' : null);
 }
 
 export function isGuideMuted(): boolean {

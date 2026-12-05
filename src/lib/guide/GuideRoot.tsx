@@ -21,7 +21,6 @@ import { markSpoken, readSpoken, resetSpoken } from './spoken';
 import {
   isGuideMuted,
   isGuideUnlocked,
-  setGuideClosed,
   setGuideMuted,
   setGuideUnlocked,
 } from './prefs';
@@ -30,14 +29,13 @@ import './GuideRoot.css';
 const UI = {
   ar: {
     openGuide: 'افتح المرشد',
-    listen: 'اسمع',
+    listen: 'استمع',
     play: 'تشغيل',
     pause: 'إيقاف مؤقت',
-    replay: 'إعادة السماع',
+    replay: 'إعادة الاستماع',
     mute: 'كتم صوت المرشد',
     unmute: 'تشغيل صوت المرشد',
-    hide: 'إخفاء فقاعة المرشد',
-    close: 'إغلاق المرشد نهائياً',
+    hide: 'إخفاء المرشد',
     noVoice: 'لا يوجد صوت مناسب على هذا الجهاز، النص فقط.',
     noTranslation: 'لا توجد نسخة إنجليزية لهذا النص، النص فقط.',
   },
@@ -49,8 +47,7 @@ const UI = {
     replay: 'Replay',
     mute: 'Mute the guide',
     unmute: 'Unmute the guide',
-    hide: 'Hide the guide bubble',
-    close: 'Turn off the guide',
+    hide: 'Hide the guide',
     noVoice: 'No suitable voice on this device — text only.',
     noTranslation: 'This text has no English version — text only.',
   },
@@ -81,7 +78,7 @@ function resolveLocalized(
   return { text: field.ar || '', isFallbackAr: Boolean(field.ar) };
 }
 
-export default function GuideRoot({ onClose }: { onClose: () => void }) {
+export default function GuideRoot() {
   const location = useLocation();
   const locale: Locale = location.pathname.startsWith('/en') ? 'en' : 'ar';
   const t = useMemo(
@@ -270,11 +267,12 @@ export default function GuideRoot({ onClose }: { onClose: () => void }) {
   }, []);
 
   const handleClose = useCallback(() => {
+    dismissedRef.current = true;
     providerRef.current?.cancel();
     setPlaying(false);
-    setGuideClosed(true);
-    onClose();
-  }, [onClose]);
+    setPaused(false);
+    setOpen(false);
+  }, []);
 
   const handlePin = useCallback(() => {
     dismissedRef.current = false;
@@ -427,7 +425,7 @@ export default function GuideRoot({ onClose }: { onClose: () => void }) {
   const playLabel = !unlocked ? ui.listen : playing ? ui.pause : paused ? ui.play : ui.replay;
 
   return (
-    <div className="ed-guide">
+    <div className="ed-guide" data-open={open ? 'true' : 'false'}>
       {open && (
         <aside className="ed-guide__bubble" aria-label={name.text}>
           <div className="ed-guide__head">
@@ -442,10 +440,7 @@ export default function GuideRoot({ onClose }: { onClose: () => void }) {
               type="button"
               className="ed-guide__icon ed-guide__icon--quiet"
               aria-label={ui.hide}
-              onClick={() => {
-                dismissedRef.current = true;
-                setOpen(false);
-              }}
+              onClick={handleClose}
             >
               <X aria-hidden="true" />
             </button>
@@ -485,40 +480,44 @@ export default function GuideRoot({ onClose }: { onClose: () => void }) {
                 {voicesReady ? (speakable ? ui.noVoice : ui.noTranslation) : ''}
               </span>
             )}
-            <button
-              type="button"
-              className="ed-guide__icon ed-guide__icon--close"
-              aria-label={ui.close}
-              onClick={handleClose}
-            >
-              <X aria-hidden="true" />
-            </button>
           </div>
         </aside>
       )}
 
-      <div className="ed-guide__pin-wrap">
+      {/* A little pin character that wanders along the bottom of the page. */}
+      <div
+        className="ed-guide__roamer"
+        style={{ ['--ed-roam' as string]: locale === 'ar' ? -1 : 1 } as React.CSSProperties}
+      >
         <span className="ed-guide__ripple" aria-hidden="true" />
         <button
           type="button"
-          className="ed-guide__pin"
+          className={`ed-guide__pin${playing ? ' ed-guide__pin--talking' : ''}`}
           aria-label={ui.openGuide}
           aria-expanded={open}
           onClick={handlePin}
         >
-          <svg viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <svg viewBox="0 0 48 60" aria-hidden="true">
             <path
-              d="M18 3C10.5 3 4.5 9 4.5 16.5C4.5 26 15.2 36.8 17.3 38.8C17.7 39.2 18.3 39.2 18.7 38.8C20.8 36.8 31.5 26 31.5 16.5C31.5 9 25.5 3 18 3Z"
-              stroke="currentColor"
-              strokeWidth="2.8"
-              strokeLinejoin="round"
+              className="ed-guide__pin-body"
+              d="M24 3.5C13.7 3.5 5.5 11.7 5.5 22c0 12.7 13.6 23.9 17.7 30.4.4.6 1.2.6 1.6 0C28.9 45.9 42.5 34.7 42.5 22 42.5 11.7 34.3 3.5 24 3.5Z"
+              fill="currentColor"
             />
-            <path
-              d="M18 17.2C18.9 17.2 19.6 16.4 19.5 15.5C19.3 14.2 18 13.5 16.8 13.8C15 14.2 14.2 16 14.6 17.8C15.2 20.1 17.8 21.2 20.1 20.5C22.9 19.6 24.2 16.4 23.1 13.6C21.8 10.3 17.8 8.9 14.4 10.3C11.1 11.7 9.6 15.4 10.5 18.8"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-            />
+            <g className="ed-guide__eyes">
+              <ellipse cx="17.5" cy="21" rx="3.4" ry="3.8" fill="#fff" />
+              <ellipse cx="30.5" cy="21" rx="3.4" ry="3.8" fill="#fff" />
+              <circle cx="18.2" cy="21.4" r="1.5" fill="#231a12" />
+              <circle cx="31.2" cy="21.4" r="1.5" fill="#231a12" />
+            </g>
+            <g className="ed-guide__mouth">
+              <path
+                d="M19 29.5Q24 34.5 29 29.5"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </g>
           </svg>
         </button>
       </div>
