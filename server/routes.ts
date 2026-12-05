@@ -55,7 +55,8 @@ import {
   validatePasswordStrength,
 } from '../src/shared/schemas.ts';
 import { slugifyAscii } from '../src/shared/format.ts';
-import type { ImageRecord, LocalizedText } from '../src/shared/types.ts';
+import { GUIDE_SCRIPT_KEYS } from '../src/shared/guide.ts';
+import type { GuideScripts, ImageRecord, LocalizedText } from '../src/shared/types.ts';
 
 const ALLOWED_IMAGE_MIME_TO_EXT: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -758,12 +759,32 @@ export function createApiRouter(): Router {
       'footerTagline',
     ] as const;
 
-    const entries = localizedFields.map((key) => ({
+    const entries: Array<{
+      path: string;
+      next: LocalizedText;
+      prev?: LocalizedText | null;
+      force?: boolean;
+    }> = localizedFields.map((key) => ({
       path: key,
       next: input[key],
       prev: prev[key],
       force: forceFields.has(key),
     }));
+
+    entries.push({
+      path: 'guideName',
+      next: input.guideName,
+      prev: prev.guideName,
+      force: forceFields.has('guideName'),
+    });
+    for (const key of GUIDE_SCRIPT_KEYS) {
+      entries.push({
+        path: `guideScripts.${key}`,
+        next: input.guideScripts[key],
+        prev: prev.guideScripts[key],
+        force: forceFields.has(`guideScripts.${key}`),
+      });
+    }
 
     const { resolved, failedPaths, translatedChars } = await translateEntriesBatch(entries);
 
@@ -800,6 +821,11 @@ export function createApiRouter(): Router {
       galleryTitle: resolved.get('galleryTitle')!,
       contactIntro: resolved.get('contactIntro')!,
       footerTagline: resolved.get('footerTagline')!,
+      guideEnabled: input.guideEnabled,
+      guideName: resolved.get('guideName')!,
+      guideScripts: Object.fromEntries(
+        GUIDE_SCRIPT_KEYS.map((key) => [key, resolved.get(`guideScripts.${key}`)!])
+      ) as GuideScripts,
     };
 
     await saveDb(db);

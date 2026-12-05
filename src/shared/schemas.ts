@@ -153,6 +153,16 @@ export const updateHomeSettingsSchema = z.object({
   heroImageIds: z.array(z.string().min(1)),
 });
 
+export const guideScriptsSchema = z.object({
+  welcome: localizedTextSchema,
+  trips: localizedTextSchema,
+  whyUs: localizedTextSchema,
+  reviews: localizedTextSchema,
+  gallery: localizedTextSchema,
+  contact: localizedTextSchema,
+  about: localizedTextSchema,
+});
+
 export const updateSiteSettingsSchema = z.object({
   companyName: localizedTextSchema,
   logoImageId: z.string().nullable(),
@@ -180,6 +190,9 @@ export const updateSiteSettingsSchema = z.object({
   galleryTitle: localizedTextSchema,
   contactIntro: localizedTextSchema,
   footerTagline: localizedTextSchema,
+  guideEnabled: z.boolean(),
+  guideName: localizedTextSchema,
+  guideScripts: guideScriptsSchema,
 });
 
 export const destinationInputSchema = z.object({

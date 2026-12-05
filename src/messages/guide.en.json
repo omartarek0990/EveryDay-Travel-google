@@ -1,0 +1,17 @@
+{
+  "intro": "{title}, a trip to {destination}.",
+  "introNoDestination": "The {title} trip.",
+  "duration": "The trip lasts {duration}.",
+  "priceStarting": "Starting from {price}{unit}.",
+  "price": "The trip costs {price}{unit}.",
+  "priceMissing": "Ask us for the price on WhatsApp.",
+  "features": "The trip includes: {list}.",
+  "itinerary": "The program: {list}.",
+  "moreDays": "The rest of the program: {days}.",
+  "activities": "Optional activities: {list}.",
+  "free": "free",
+  "extra": "extra cost",
+  "closing": "To book, message us on WhatsApp using the green button.",
+  "perPerson": "per person",
+  "perTrip": "per trip"
+}

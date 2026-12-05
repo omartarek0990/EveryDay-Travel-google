@@ -24,6 +24,7 @@ import {
 import { getTripEditorial } from '../../data/tripEditorial';
 import type { TripWithRelations } from '../../shared/types';
 import { useHideAppLoader } from '../../lib/appLoader';
+import { publishGuideTrip } from '../../lib/guide/tripBridge';
 import { NotFoundPage } from './NotFoundPage';
 
 export function TripDetailPage() {
@@ -107,6 +108,12 @@ export function TripDetailPage() {
 
   // Loader: released once the trip content is ready (or definitively missing).
   useHideAppLoader(!loading && Boolean(data) && tripStatus !== 'loading');
+
+  // Hand the trip to the lazy guide without any extra network request.
+  useEffect(() => {
+    publishGuideTrip(trip);
+    return () => publishGuideTrip(null);
+  }, [trip]);
 
   if (loading || !data || tripStatus === 'loading') {
     return (

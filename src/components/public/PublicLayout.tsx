@@ -7,6 +7,7 @@ import { usePublicData } from '../PublicDataContext';
 import { buildWhatsAppUrl, isSafeExternalHttpsUrl } from '../../shared/format';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { LanguageSwitch } from './LanguageSwitch';
+import { GuideGate, shouldLoadGuide } from './GuideGate';
 import { destinationGuides } from '../../data/destinationGuides';
 
 type SectionId = 'home' | 'trips' | 'stories' | 'gallery' | 'about' | 'contact';
@@ -28,6 +29,13 @@ export function PublicLayout({
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('home');
+  const [guideClosed, setGuideClosed] = useState(() => {
+    try {
+      return window.localStorage.getItem('everyday.guide.closed') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const isHomePage =
     location.pathname === `/${locale}` || location.pathname === `/${locale}/`;
@@ -425,9 +433,30 @@ export function PublicLayout({
             <Link to="/admin" className="inline-flex min-h-[24px] items-center text-white/45 hover:text-white/80 transition-colors">
               {locale === 'ar' ? 'لوحة المالك' : 'Owner Portal'}
             </Link>
+            {guideClosed && (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem('everyday.guide.closed');
+                  } catch {
+                    /* ignore */
+                  }
+                  setGuideClosed(false);
+                }}
+                className="inline-flex min-h-[24px] items-center text-white/45 hover:text-white/80 transition-colors underline underline-offset-4"
+              >
+                {locale === 'ar' ? 'شغّل المرشد' : 'Turn on the guide'}
+              </button>
+            )}
           </div>
         </div>
       </footer>
+
+      {/* Talking pin guide: lazy chunk, only after idle and never when disabled/closed. */}
+      {shouldLoadGuide(settings, guideClosed) && (
+        <GuideGate onClose={() => setGuideClosed(true)} />
+      )}
 
       {/* Floating WhatsApp Button */}
       {!hideFloatingWhatsApp && whatsappUrl && (

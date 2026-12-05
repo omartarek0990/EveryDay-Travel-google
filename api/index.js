@@ -80,6 +80,105 @@ function getStorageBucket() {
   return process.env.SUPABASE_STORAGE_BUCKET?.trim() || DEFAULT_STORAGE_BUCKET;
 }
 
+// src/data/discovery.ts
+var destinationFallbacks = {
+  dahab: { seasons: ["summer", "autumn"], themes: ["beach", "adventure"], departureCity: "Cairo" },
+  siwa: { seasons: ["winter"], themes: ["desert", "adventure"], departureCity: "Cairo" },
+  "sharm-el-sheikh": {
+    seasons: ["spring", "summer", "autumn"],
+    themes: ["beach", "family"],
+    departureCity: "Cairo"
+  },
+  alexandria: {
+    seasons: ["spring", "autumn"],
+    themes: ["weekend", "culture", "beach"],
+    departureCity: "Cairo"
+  },
+  hurghada: {
+    seasons: ["spring", "summer", "autumn"],
+    themes: ["beach", "family"],
+    departureCity: "Cairo"
+  },
+  nuweiba: { seasons: ["autumn", "winter"], themes: ["beach", "desert"], departureCity: "Cairo" }
+};
+var emptyDiscovery = { seasons: [], themes: [], departureCity: null };
+function getTripDiscovery(trip) {
+  const fallback = trip.destination ? destinationFallbacks[trip.destination.slug] : void 0;
+  const base = fallback ?? emptyDiscovery;
+  return {
+    seasons: trip.seasons?.length ? trip.seasons : base.seasons,
+    themes: trip.themes?.length ? trip.themes : base.themes,
+    departureCity: trip.departureCity ?? base.departureCity
+  };
+}
+
+// src/shared/guide.ts
+var GUIDE_SCRIPT_KEYS = [
+  "welcome",
+  "trips",
+  "whyUs",
+  "reviews",
+  "gallery",
+  "contact",
+  "about"
+];
+var DEFAULT_GUIDE_NAME = {
+  ar: "\u0645\u0631\u0634\u062F everyDay",
+  en: "everyDay Guide",
+  enManual: true
+};
+var script = (ar, en) => ({ ar, en, enManual: true });
+var DEFAULT_GUIDE_SCRIPTS = {
+  welcome: script(
+    "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A everyDay \u0644\u0644\u0633\u064A\u0627\u062D\u0629. \u0623\u0646\u0627 \u0645\u0631\u0634\u062F\u0643. \u0647\u0627\u062E\u062F\u0643 \u0641\u064A \u062C\u0648\u0644\u0629 \u0633\u0631\u064A\u0639\u0629 \u0648\u0623\u062D\u0643\u064A\u0644\u0643 \u0639\u0646 \u0631\u062D\u0644\u0627\u062A\u0646\u0627 \u062F\u0627\u062E\u0644 \u0645\u0635\u0631. \u0627\u0641\u062A\u062D \u0623\u064A \u0631\u062D\u0644\u0629 \u0648\u0623\u0646\u0627 \u0623\u0642\u0648\u0644\u0643 \u062A\u0641\u0627\u0635\u064A\u0644\u0647\u0627.",
+    "Welcome to everyDay Travel Agency. I am your guide. I will take you on a quick tour and tell you about our trips across Egypt. Open any trip and I will walk you through its details."
+  ),
+  trips: script(
+    "\u062F\u064A \u0631\u062D\u0644\u0627\u062A\u0646\u0627. \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0648\u062C\u0647\u0629 \u0627\u0644\u0644\u064A \u062A\u0639\u062C\u0628\u0643\u060C \u0648\u0627\u0641\u062A\u062D \u0623\u064A \u0631\u062D\u0644\u0629 \u0639\u0634\u0627\u0646 \u062A\u0639\u0631\u0641 \u0628\u0631\u0646\u0627\u0645\u062C\u0647\u0627 \u0648\u0633\u0639\u0631\u0647\u0627.",
+    "These are our trips. Pick a destination you like, and open any trip to see its program and price."
+  ),
+  whyUs: script(
+    "\u0644\u064A\u0647 everyDay\u061F \u0628\u0631\u0627\u0645\u062C \u0648\u0627\u0636\u062D\u0629 \u064A\u0648\u0645 \u0628\u064A\u0648\u0645\u060C \u0648\u0623\u0646\u0634\u0637\u0629 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \u062A\u0642\u062F\u0631 \u062A\u062E\u062A\u0627\u0631 \u0645\u0646\u0647\u0627\u060C \u0648\u062A\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631 \u0645\u0639\u0627\u0646\u0627.",
+    "Why everyDay? Clear day-by-day programs, optional activities you can choose from, and direct contact with us."
+  ),
+  reviews: script(
+    "\u0647\u0646\u0627 \u0642\u0635\u0635 \u0645\u0633\u0627\u0641\u0631\u064A\u0646.",
+    "Here are some traveler stories."
+  ),
+  gallery: script(
+    "\u0644\u062D\u0638\u0627\u062A \u0645\u0646 \u0631\u062D\u0644\u0627\u062A\u0646\u0627. \u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0635\u0648\u0631\u0629 \u0639\u0634\u0627\u0646 \u062A\u0643\u0628\u0651\u0631\u0647\u0627.",
+    "Moments from our trips. Tap any photo to enlarge it."
+  ),
+  contact: script(
+    "\u0639\u0646\u062F\u0643 \u0633\u0624\u0627\u0644\u061F \u0643\u0644\u0645\u0646\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0648\u0647\u0646\u0633\u0627\u0639\u062F\u0643 \u062A\u062E\u062A\u0627\u0631 \u0627\u0644\u0631\u062D\u0644\u0629 \u0627\u0644\u0645\u0646\u0627\u0633\u0628\u0629.",
+    "Have a question? Message us on WhatsApp and we will help you choose the right trip."
+  ),
+  about: script(
+    "\u0625\u062D\u0646\u0627 everyDay \u0644\u0644\u0633\u064A\u0627\u062D\u0629\u060C \u0645\u062A\u062E\u0635\u0635\u064A\u0646 \u0641\u064A \u0627\u0644\u0631\u062D\u0644\u0627\u062A \u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629 \u062F\u0627\u062E\u0644 \u0645\u0635\u0631.",
+    "We are everyDay Travel Agency, specialists in domestic trips across Egypt."
+  )
+};
+function normalizeLocalized(value, fallback) {
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value;
+  return {
+    ar: typeof raw.ar === "string" ? raw.ar : fallback.ar,
+    en: typeof raw.en === "string" ? raw.en : fallback.en,
+    enManual: typeof raw.enManual === "boolean" ? raw.enManual : fallback.enManual
+  };
+}
+function resolveGuideName(value) {
+  return normalizeLocalized(value, DEFAULT_GUIDE_NAME);
+}
+function resolveGuideScripts(value) {
+  const source = value && typeof value === "object" ? value : {};
+  const resolved = {};
+  for (const key of GUIDE_SCRIPT_KEYS) {
+    resolved[key] = key in source ? normalizeLocalized(source[key], DEFAULT_GUIDE_SCRIPTS[key]) : DEFAULT_GUIDE_SCRIPTS[key];
+  }
+  return resolved;
+}
+
 // server/db.ts
 var CACHE_TTL_MS = 1e3;
 var memoryCache = null;
@@ -308,7 +407,10 @@ function createSeedDatabase() {
       ar: "everyDay \u0644\u0644\u0633\u064A\u0627\u062D\u0629\u060C \u0631\u062D\u0644\u0627\u062A \u062F\u0627\u062E\u0644 \u0645\u0635\u0631",
       en: "everyDay Travel Agency, trips across Egypt",
       enManual: true
-    }
+    },
+    guideEnabled: true,
+    guideName: DEFAULT_GUIDE_NAME,
+    guideScripts: DEFAULT_GUIDE_SCRIPTS
   };
   const heroImages = [
     { id: "hero-1", imageId: "img-hero-catherine", sortOrder: 0 },
@@ -719,7 +821,10 @@ function toSnakeSettings(settings) {
     trips_intro: settings.tripsIntro,
     gallery_title: settings.galleryTitle,
     contact_intro: settings.contactIntro,
-    footer_tagline: settings.footerTagline
+    footer_tagline: settings.footerTagline,
+    guide_enabled: settings.guideEnabled,
+    guide_name: settings.guideName,
+    guide_scripts: settings.guideScripts
   };
 }
 function fromSnakeSettings(row) {
@@ -756,7 +861,10 @@ function fromSnakeSettings(row) {
     tripsIntro: asJson(row.trips_intro, { ar: "", en: "", enManual: false }),
     galleryTitle: asJson(row.gallery_title, { ar: "", en: "", enManual: false }),
     contactIntro: asJson(row.contact_intro, { ar: "", en: "", enManual: false }),
-    footerTagline: asJson(row.footer_tagline, { ar: "", en: "", enManual: false })
+    footerTagline: asJson(row.footer_tagline, { ar: "", en: "", enManual: false }),
+    guideEnabled: asBoolean(row.guide_enabled, true),
+    guideName: resolveGuideName(row.guide_name),
+    guideScripts: resolveGuideScripts(row.guide_scripts)
   };
 }
 function toDbState(state) {
@@ -1003,6 +1111,7 @@ function buildLandingPayload(db, galleryLimit = LANDING_GALLERY_LIMIT) {
   }
   const trips = [...db.trips].filter((trip) => trip.status === "PUBLISHED").sort((a, b) => a.sortOrder - b.sortOrder).map((trip) => {
     const destination = destinationMap.get(trip.destinationId) ?? null;
+    const destinationCard = destination ? { name: destination.name, slug: destination.slug } : null;
     return {
       id: trip.id,
       slug: trip.slug,
@@ -1014,8 +1123,15 @@ function buildLandingPayload(db, galleryLimit = LANDING_GALLERY_LIMIT) {
       priceAmount: trip.priceAmount,
       pricePrefix: trip.pricePrefix,
       priceUnit: trip.priceUnit,
-      destination: destination ? { name: destination.name, slug: destination.slug } : null,
-      images: (tripImagesByTrip.get(trip.id) ?? []).slice(0, LANDING_TRIP_IMAGE_LIMIT)
+      destination: destinationCard,
+      images: (tripImagesByTrip.get(trip.id) ?? []).slice(0, LANDING_TRIP_IMAGE_LIMIT),
+      ...getTripDiscovery({
+        slug: trip.slug,
+        destination: destinationCard,
+        seasons: trip.seasons,
+        themes: trip.themes,
+        departureCity: trip.departureCity
+      })
     };
   });
   const gallery = galleryWithImages(db, imageMap);
@@ -1031,7 +1147,18 @@ function buildLandingPayload(db, galleryLimit = LANDING_GALLERY_LIMIT) {
   };
 }
 function buildTripPayload(db, slug) {
-  return hydrateTrips(db, false).find((trip) => trip.slug === slug) ?? null;
+  const trip = hydrateTrips(db, false).find((item) => item.slug === slug);
+  if (!trip) return null;
+  return {
+    ...trip,
+    ...getTripDiscovery({
+      slug: trip.slug,
+      destination: trip.destination,
+      seasons: trip.seasons,
+      themes: trip.themes,
+      departureCity: trip.departureCity
+    })
+  };
 }
 function buildGalleryPage(db, offset, limit) {
   const imageMap = new Map(db.images.map((img) => [img.id, img]));
@@ -1120,6 +1247,253 @@ function imageProps(image, options = {}) {
   };
 }
 
+// src/shared/format.ts
+function formatWesternNumber(value, locale) {
+  return new Intl.NumberFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
+    numberingSystem: "latn",
+    maximumFractionDigits: 0
+  }).format(value);
+}
+function formatDaysCount(count, locale) {
+  const num = formatWesternNumber(count, locale);
+  if (locale === "en") {
+    return count === 1 ? `${num} day` : `${num} days`;
+  }
+  if (count === 1) return "\u064A\u0648\u0645";
+  if (count === 2) return "\u064A\u0648\u0645\u0627\u0646";
+  const mod100 = count % 100;
+  if (mod100 >= 3 && mod100 <= 10) {
+    return `${num} \u0623\u064A\u0627\u0645`;
+  }
+  return `${num} \u064A\u0648\u0645\u0627\u064B`;
+}
+function resolveLocalizedText(field, locale) {
+  if (!field) return { text: "", isFallbackAr: false };
+  if (locale === "ar") {
+    return { text: field.ar || field.en || "", isFallbackAr: false };
+  }
+  if (field.en && field.en.trim().length > 0) {
+    return { text: field.en, isFallbackAr: false };
+  }
+  return { text: field.ar || "", isFallbackAr: Boolean(field.ar) };
+}
+function slugifyAscii(input, fallbackPrefix = "trip") {
+  const cleaned = input.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  if (cleaned) return cleaned;
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${fallbackPrefix}-${rand}`;
+}
+
+// src/shared/seo.ts
+var META_MIN = 140;
+var META_MAX = 160;
+function absoluteUrl(origin, url) {
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+function clean(value) {
+  return value.replace(/\s+/g, " ").trim();
+}
+function asSentence(value) {
+  const cleaned = clean(value);
+  return clearedIfSentence(cleaned);
+}
+function clearedIfSentence(value) {
+  if (!value) return value;
+  return /[.!?؟]$/u.test(value) ? value : `${value}.`;
+}
+function truncateMeta(value, max = META_MAX) {
+  if (value.length <= max) return value;
+  const slice = value.slice(0, max + 1);
+  const lastSpace = Math.max(slice.lastIndexOf(" "), slice.lastIndexOf("\u060C"), slice.lastIndexOf(","));
+  const cut = lastSpace > 80 ? slice.slice(0, lastSpace) : slice.slice(0, max);
+  return cut.replace(/[\s،,.;:!?\-–—]+$/u, "").trim();
+}
+function buildMetaDescription(parts, locale) {
+  const sentences = parts.map((part) => asSentence(part)).filter(Boolean);
+  if (sentences.length === 0) return "";
+  const fillers = locale === "ar" ? [
+    "\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0646\u0638\u0645 \u0628\u0639\u0646\u0627\u064A\u0629.",
+    "\u062F\u0639\u0645 \u0645\u0628\u0627\u0634\u0631 \u0642\u0628\u0644 \u0627\u0644\u0633\u0641\u0631.",
+    "\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0636\u062D\u0629 \u0648\u062D\u062C\u0632 \u0633\u0647\u0644.",
+    "\u0625\u0642\u0627\u0645\u0629 \u0648\u0627\u0646\u062A\u0642\u0627\u0644\u0627\u062A \u0645\u062E\u062A\u0627\u0631\u0629.",
+    "\u0628\u0631\u0646\u0627\u0645\u062C \u064A\u0648\u0645 \u0628\u064A\u0648\u0645.",
+    "\u062A\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631 \u0645\u0639 \u0627\u0644\u0641\u0631\u064A\u0642."
+  ] : [
+    "Well-planned itineraries.",
+    "Direct support before you travel.",
+    "Clear details and easy booking.",
+    "Handpicked stays and transfers.",
+    "A clear day-by-day plan.",
+    "Direct contact with the team."
+  ];
+  let output = sentences[0];
+  if (output.length > META_MAX) output = truncateMeta(output);
+  for (const sentence of sentences.slice(1)) {
+    if (output.length >= META_MAX) break;
+    const next = clean(`${output} ${sentence}`);
+    if (next.length <= META_MAX) output = next;
+  }
+  for (const filler of fillers) {
+    if (output.length >= META_MIN) break;
+    const next = clean(`${output} ${filler}`);
+    if (next.length <= META_MAX) output = next;
+  }
+  if (output.length < META_MIN) {
+    const tail = locale === "ar" ? "\u062E\u0637\u0637 \u0648\u0627\u0636\u062D\u0629 \u0648\u062A\u0648\u0627\u0635\u0644 \u0645\u0628\u0627\u0634\u0631 \u0645\u0639 \u0641\u0631\u064A\u0642 everyDay." : "Clear plans and direct contact with the everyDay team.";
+    for (const word of tail.split(" ")) {
+      if (output.length >= META_MIN) break;
+      const next = clean(`${output} ${word}`);
+      if (next.length <= META_MAX) output = next;
+    }
+  }
+  return truncateMeta(output);
+}
+function brandText(locale, brand) {
+  if (brand && brand.trim()) return brand.trim();
+  return locale === "ar" ? "everyDay \u0644\u0644\u0633\u064A\u0627\u062D\u0629" : "everyDay Travel";
+}
+function buildTripSeo(trip, options) {
+  const { locale, origin, path: path4 } = options;
+  const brand = brandText(locale, options.brand);
+  const title = resolveLocalizedText(trip.title, locale).text;
+  const tagline = resolveLocalizedText(trip.tagline, locale).text;
+  const destination = trip.destination ? resolveLocalizedText(trip.destination.name, locale).text : locale === "ar" ? "\u0645\u0635\u0631" : "Egypt";
+  const cover = trip.images?.[0]?.image?.url ?? null;
+  const canonicalUrl = absoluteUrl(origin, path4);
+  const durationPart = trip.durationDays ? locale === "ar" ? `\u0631\u062D\u0644\u0629 ${formatDaysCount(trip.durationDays, locale)} \u0641\u064A \u0645\u0635\u0631` : `${trip.durationDays}-Day Egypt Trip` : locale === "ar" ? "\u0631\u062D\u0644\u0629 \u0645\u0646\u0638\u0645\u0629 \u0641\u064A \u0645\u0635\u0631" : "Egypt Trip";
+  const seoTitle = clean([title, durationPart, brand].filter(Boolean).join(" | "));
+  const featureCopy = (trip.features ?? []).map((feature) => resolveLocalizedText(feature, locale).text).filter(Boolean).slice(0, 2).join(locale === "ar" ? " \xB7 " : " \xB7 ");
+  const description = buildMetaDescription(
+    locale === "ar" ? [
+      `${title} \u2014 \u0631\u062D\u0644\u0629 ${trip.durationDays ? formatDaysCount(trip.durationDays, locale) : "\u0645\u0646\u0638\u0645\u0629"} \u0625\u0644\u0649 ${destination} \u0641\u064A \u0645\u0635\u0631.`,
+      tagline,
+      featureCopy,
+      `\u0628\u0631\u0646\u0627\u0645\u062C \u064A\u0648\u0645 \u0628\u064A\u0648\u0645 \u0648\u062A\u0641\u0627\u0635\u064A\u0644 \u0648\u0627\u0636\u062D\u0629 \u0648\u062D\u062C\u0632 \u0645\u0628\u0627\u0634\u0631 \u0645\u0639 ${brand}.`
+    ] : [
+      `${title} \u2014 a ${trip.durationDays ? `${trip.durationDays}-day` : "curated"} trip to ${destination}, Egypt.`,
+      tagline,
+      featureCopy,
+      `A day-by-day itinerary, clear inclusions and direct booking support with ${brand}.`
+    ],
+    locale
+  );
+  return { title: seoTitle, description, canonicalUrl, imageUrl: cover };
+}
+function buildTripJsonLd(trip, options) {
+  const { locale, origin, path: path4 } = options;
+  const brand = brandText(locale, options.brand);
+  const name = resolveLocalizedText(trip.title, locale).text;
+  const destination = trip.destination ? resolveLocalizedText(trip.destination.name, locale).text : null;
+  const url = absoluteUrl(origin, path4);
+  const images = (trip.images ?? []).map((item) => item.image?.url).filter((value) => Boolean(value)).slice(0, 6).map((image) => absoluteUrl(origin, image));
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    name,
+    description: resolveLocalizedText(trip.description ?? trip.tagline, locale).text || resolveLocalizedText(trip.tagline, locale).text,
+    url,
+    ...images.length ? { image: images } : {},
+    touristType: locale === "ar" ? "\u0645\u0633\u0627\u0641\u0631\u0648\u0646 \u062F\u0627\u062E\u0644 \u0645\u0635\u0631" : "Domestic and international travelers",
+    ...trip.durationDays ? { duration: `P${trip.durationDays}D` } : {},
+    ...destination ? {
+      touristDestination: {
+        "@type": "Place",
+        name: destination,
+        address: { "@type": "PostalAddress", addressCountry: "EG" }
+      }
+    } : {},
+    provider: { "@type": "TravelAgency", name: brand, url: origin }
+  };
+  if (trip.itinerary && trip.itinerary.length > 0) {
+    jsonLd.itinerary = {
+      "@type": "ItemList",
+      numberOfItems: trip.itinerary.length,
+      itemListElement: trip.itinerary.map((day, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: resolveLocalizedText(day.title, locale).text
+      }))
+    };
+  }
+  if (trip.priceAmount !== null) {
+    jsonLd.offers = {
+      "@type": "Offer",
+      price: trip.priceAmount,
+      priceCurrency: "EGP",
+      url
+    };
+  }
+  return jsonLd;
+}
+function buildDestinationSeo(guide, options) {
+  const { locale, origin, path: path4 } = options;
+  const brand = brandText(locale, options.brand);
+  const name = resolveLocalizedText(guide.name, locale).text;
+  const summary = resolveLocalizedText(guide.summary, locale).text;
+  const bestTime = resolveLocalizedText(guide.bestTime, locale).text;
+  const canonicalUrl = absoluteUrl(origin, path4);
+  const tripCount = options.tripCount ?? 0;
+  const title = locale === "ar" ? clean([`${name} \u2014 \u062F\u0644\u064A\u0644 \u0627\u0644\u0633\u0641\u0631 \u0648\u0627\u0644\u0631\u062D\u0644\u0627\u062A`, brand].join(" | ")) : clean([`${name} Travel Guide \u2014 Trips & Best Time to Visit`, brand].join(" | "));
+  const description = buildMetaDescription(
+    locale === "ar" ? [
+      `${name}: ${summary}`,
+      `\u0623\u0641\u0636\u0644 \u0648\u0642\u062A \u0644\u0644\u0632\u064A\u0627\u0631\u0629: ${bestTime}`,
+      tripCount > 0 ? `${tripCount} ${tripCount === 1 ? "\u0631\u062D\u0644\u0629 \u0645\u062A\u0627\u062D\u0629" : "\u0631\u062D\u0644\u0627\u062A \u0645\u062A\u0627\u062D\u0629"} \u0645\u0639 \u0628\u0631\u0627\u0645\u062C \u064A\u0648\u0645 \u0628\u064A\u0648\u0645.` : "\u0631\u062D\u0644\u0627\u062A \u0645\u0646\u0638\u0645\u0629 \u0648\u0628\u0631\u0627\u0645\u062C \u0648\u0627\u0636\u062D\u0629 \u0645\u0639 everyDay."
+    ] : [
+      `${name}: ${summary}`,
+      `Best time to visit: ${bestTime}`,
+      tripCount > 0 ? `${tripCount} available ${tripCount === 1 ? "trip" : "trips"} with day-by-day programmes.` : "Organised trips and clear programmes with everyDay."
+    ],
+    locale
+  );
+  return {
+    title,
+    description,
+    canonicalUrl,
+    imageUrl: options.imageUrl ?? null
+  };
+}
+function buildDestinationJsonLd(guide, options) {
+  const { locale, origin, path: path4 } = options;
+  const brand = brandText(locale, options.brand);
+  const name = resolveLocalizedText(guide.name, locale).text;
+  const url = absoluteUrl(origin, path4);
+  const image = options.imageUrl ? absoluteUrl(origin, options.imageUrl) : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristDestination",
+    name,
+    description: resolveLocalizedText(guide.description, locale).text,
+    url,
+    ...image ? { image: [image] } : {},
+    touristType: locale === "ar" ? "\u0645\u0633\u0627\u0641\u0631\u0648\u0646 \u062F\u0627\u062E\u0644 \u0645\u0635\u0631" : "Domestic and international travelers",
+    ...guide.highlights.length ? {
+      includesAttraction: guide.highlights.map((highlight) => ({
+        "@type": "TouristAttraction",
+        name: resolveLocalizedText(highlight, locale).text
+      }))
+    } : {}
+  };
+  if (options.trips && options.trips.length > 0) {
+    jsonLd.hasPart = options.trips.map((trip) => ({
+      "@type": "TouristTrip",
+      name: trip.name,
+      url: trip.url,
+      ...trip.priceAmount !== null && trip.priceAmount !== void 0 ? {
+        offers: {
+          "@type": "Offer",
+          price: trip.priceAmount,
+          priceCurrency: "EGP",
+          url: trip.url
+        }
+      } : {}
+    }));
+  }
+  jsonLd.provider = { "@type": "TravelAgency", name: brand, url: origin };
+  return jsonLd;
+}
+
 // server/html-shell.ts
 var HERE = path.dirname(fileURLToPath(import.meta.url));
 var TEMPLATE_CANDIDATES = [
@@ -1151,7 +1525,7 @@ function escapeHtml(value) {
 function pickHeroImage(landing) {
   return landing.heroImages[0]?.image ?? landing.settings.ogImage ?? null;
 }
-function absoluteUrl(origin, url) {
+function absoluteUrl2(origin, url) {
   return /^https?:\/\//i.test(url) ? url : `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
 }
 function heroPreloadLinks(image) {
@@ -1192,11 +1566,18 @@ function buildHeadTags(options) {
     `<meta name="twitter:description" content="${escapeHtml(description)}">`
   ];
   if (imageUrl) {
-    const absolute = absoluteUrl(origin, imageUrl);
+    const absolute = absoluteUrl2(origin, imageUrl);
     tags.push(`<meta property="og:image" content="${escapeHtml(absolute)}">`);
     tags.push(`<meta name="twitter:image" content="${escapeHtml(absolute)}">`);
   }
   return tags.join("\n    ");
+}
+function pickDestinationImage(guide, landing) {
+  for (const id of guide.galleryImageIds) {
+    const image = landing.gallery.items.find((item) => item.id === id)?.image;
+    if (image) return image;
+  }
+  return pickHeroImage(landing);
 }
 function localized(value, locale, fallbackAr = true) {
   if (!value) return "";
@@ -1205,19 +1586,61 @@ function localized(value, locale, fallbackAr = true) {
   return fallbackAr ? value.ar : "";
 }
 function renderShell(options) {
-  const { template, locale, origin, path: routePath, landing, trip } = options;
+  const { template, locale, origin, path: routePath, landing, trip, destinationGuide } = options;
   const dir = locale === "ar" ? "rtl" : "ltr";
   const settings = landing.settings;
-  const title = trip ? `${localized(trip.title, locale)} | ${localized(settings.seoTitle, locale)}` : localized(settings.seoTitle, locale);
-  const description = trip ? localized(trip.tagline, locale) || localized(trip.description, locale) : localized(settings.seoDescription, locale);
-  const coverImage = trip?.images[0]?.image ?? pickHeroImage(landing);
+  const brand = localized(settings.companyName, locale);
+  let title = localized(settings.seoTitle, locale);
+  let description = localized(settings.seoDescription, locale);
+  let coverImage = pickHeroImage(landing);
+  let jsonLd = null;
+  if (trip) {
+    const seo = buildTripSeo(trip, {
+      locale,
+      brand,
+      origin,
+      path: routePath
+    });
+    title = seo.title;
+    description = seo.description;
+    coverImage = trip.images[0]?.image ?? coverImage;
+    jsonLd = buildTripJsonLd(trip, { locale, brand, origin, path: routePath });
+  } else if (destinationGuide) {
+    const destinationCover = pickDestinationImage(destinationGuide, landing);
+    const seo = buildDestinationSeo(destinationGuide, {
+      locale,
+      brand,
+      origin,
+      path: routePath,
+      imageUrl: destinationCover?.url ?? null,
+      tripCount: landing.trips.filter((trip2) => trip2.destination?.slug === destinationGuide.slug).length
+    });
+    title = seo.title;
+    description = seo.description;
+    coverImage = destinationCover ?? coverImage;
+    jsonLd = buildDestinationJsonLd(destinationGuide, {
+      locale,
+      brand,
+      origin,
+      path: routePath,
+      imageUrl: destinationCover?.url ?? null,
+      trips: landing.trips.filter((trip2) => trip2.destination?.slug === destinationGuide.slug).map((trip2) => ({
+        name: localized(trip2.title, locale),
+        url: `${origin}/${locale}/trips/${encodeURIComponent(trip2.slug)}`,
+        priceAmount: trip2.priceAmount
+      }))
+    });
+  }
   const siteData = escapeJsonForScript(JSON.stringify(trip ? { ...landing, trip } : landing));
   let head = template.replace(/<title>[\s\S]*?<\/title>/i, "").replace(/<meta\s+name="description"[^>]*>/i, "").replace(/<meta\s+property="og:[^"]*"[^>]*>/gi, "").replace(/<meta\s+name="twitter:[^"]*"[^>]*>/gi, "");
   const injectedHead = [
     buildHeadTags({ locale, origin, path: routePath, title, description, imageUrl: coverImage?.url ?? null }),
     heroPreloadLinks(pickHeroImage(landing)),
     supabasePreconnect(options.supabaseOrigin ?? null),
-    `<script id="site-data" type="application/json">${siteData}</script>`
+    `<script id="site-data" type="application/json">${siteData}</script>`,
+    jsonLd ? `<script id="everyday-jsonld" type="application/ld+json">${escapeJsonForScript(
+      JSON.stringify(jsonLd)
+    )}</script>` : ""
   ].filter(Boolean).join("\n    ");
   head = head.replace("</head>", `    ${injectedHead}
   </head>`);
@@ -2187,6 +2610,15 @@ var updateHomeSettingsSchema = z.object({
   whyUsItems: z.array(whyUsItemSchema).max(4),
   heroImageIds: z.array(z.string().min(1))
 });
+var guideScriptsSchema = z.object({
+  welcome: localizedTextSchema,
+  trips: localizedTextSchema,
+  whyUs: localizedTextSchema,
+  reviews: localizedTextSchema,
+  gallery: localizedTextSchema,
+  contact: localizedTextSchema,
+  about: localizedTextSchema
+});
 var updateSiteSettingsSchema = z.object({
   companyName: localizedTextSchema,
   logoImageId: z.string().nullable(),
@@ -2210,7 +2642,10 @@ var updateSiteSettingsSchema = z.object({
   tripsIntro: localizedTextSchema,
   galleryTitle: localizedTextSchema,
   contactIntro: localizedTextSchema,
-  footerTagline: localizedTextSchema
+  footerTagline: localizedTextSchema,
+  guideEnabled: z.boolean(),
+  guideName: localizedTextSchema,
+  guideScripts: guideScriptsSchema
 });
 var destinationInputSchema = z.object({
   id: z.string().optional(),
@@ -2293,14 +2728,6 @@ var tripInputSchema = z.object({
     }
   }
 });
-
-// src/shared/format.ts
-function slugifyAscii(input, fallbackPrefix = "trip") {
-  const cleaned = input.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-  if (cleaned) return cleaned;
-  const rand = Math.random().toString(36).slice(2, 8);
-  return `${fallbackPrefix}-${rand}`;
-}
 
 // server/routes.ts
 var ALLOWED_IMAGE_MIME_TO_EXT = {
@@ -2883,6 +3310,20 @@ function createApiRouter() {
       prev: prev[key],
       force: forceFields.has(key)
     }));
+    entries.push({
+      path: "guideName",
+      next: input.guideName,
+      prev: prev.guideName,
+      force: forceFields.has("guideName")
+    });
+    for (const key of GUIDE_SCRIPT_KEYS) {
+      entries.push({
+        path: `guideScripts.${key}`,
+        next: input.guideScripts[key],
+        prev: prev.guideScripts[key],
+        force: forceFields.has(`guideScripts.${key}`)
+      });
+    }
     const { resolved, failedPaths, translatedChars } = await translateEntriesBatch(entries);
     const oldAssetIds = [prev.logoImageId, prev.faviconImageId, prev.ogImageId].filter(
       (id) => Boolean(id)
@@ -2910,7 +3351,12 @@ function createApiRouter() {
       tripsIntro: resolved.get("tripsIntro"),
       galleryTitle: resolved.get("galleryTitle"),
       contactIntro: resolved.get("contactIntro"),
-      footerTagline: resolved.get("footerTagline")
+      footerTagline: resolved.get("footerTagline"),
+      guideEnabled: input.guideEnabled,
+      guideName: resolved.get("guideName"),
+      guideScripts: Object.fromEntries(
+        GUIDE_SCRIPT_KEYS.map((key) => [key, resolved.get(`guideScripts.${key}`)])
+      )
     };
     await saveDb(db);
     const nextAssets = /* @__PURE__ */ new Set([input.logoImageId, input.faviconImageId, input.ogImageId]);
@@ -3338,6 +3784,150 @@ function createApiRouter() {
   return router;
 }
 
+// src/data/destinationGuides.ts
+var text = (ar, en) => ({ ar, en, enManual: true });
+var destinationGuides = [
+  {
+    slug: "dahab",
+    name: text("\u062F\u0647\u0628", "Dahab"),
+    summary: text(
+      "\u0645\u062F\u064A\u0646\u0629 \u0633\u0627\u062D\u0644\u064A\u0629 \u0647\u0627\u062F\u0626\u0629 \u0639\u0644\u0649 \u0627\u0644\u0628\u062D\u0631 \u0627\u0644\u0623\u062D\u0645\u0631 \u062A\u062C\u0645\u0639 \u0628\u064A\u0646 \u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629 \u0648\u062C\u0628\u0627\u0644 \u0633\u064A\u0646\u0627\u0621.",
+      "A laid-back Red Sea town where coral reefs meet the Sinai mountains."
+    ),
+    description: text(
+      "\u062F\u0647\u0628 \u0648\u062C\u0647\u0629 \u0645\u062E\u062A\u0644\u0641\u0629 \u0639\u0646 \u0628\u0627\u0642\u064A \u0645\u062F\u0646 \u0627\u0644\u0628\u062D\u0631 \u0627\u0644\u0623\u062D\u0645\u0631\u061B \u0647\u0646\u0627 \u0627\u0644\u0628\u062D\u0631 \u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0645\u0645\u0634\u0649\u060C \u0648\u0627\u0644\u062C\u0628\u0627\u0644 \u062E\u0644\u0641 \u0627\u0644\u0641\u0646\u062F\u0642\u060C \u0648\u0627\u0644\u0625\u064A\u0642\u0627\u0639 \u0623\u0628\u0637\u0623. \u062A\u0646\u0627\u0633\u0628 \u0645\u0646 \u064A\u0631\u064A\u062F \u063A\u0637\u0633\u0627\u064B \u0628\u0633\u064A\u0637\u0627\u064B\u060C \u0648\u0642\u062A\u0627\u064B \u062D\u0631\u0627\u064B \u0639\u0644\u0649 \u0627\u0644\u0628\u062D\u0631\u060C \u0648\u0645\u0634\u0627\u0648\u064A\u0631 \u0642\u0635\u064A\u0631\u0629 \u0625\u0644\u0649 \u0627\u0644\u0628\u0644\u0648 \u0647\u0648\u0644 \u0623\u0648 \u0627\u0644\u0644\u0627\u062C\u0648\u0646\u0627.\n\u0627\u062E\u062A\u0631 \u0631\u062D\u0644\u0629 \u062F\u0647\u0628 \u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0628\u062D\u062B \u0639\u0646 \u0645\u0632\u064A\u062C \u0645\u0646 \u0627\u0644\u0627\u0633\u062A\u0631\u062E\u0627\u0621 \u0648\u0627\u0644\u0645\u063A\u0627\u0645\u0631\u0629 \u0627\u0644\u062E\u0641\u064A\u0641\u0629\u060C \u0645\u0639 \u0628\u0631\u0646\u0627\u0645\u062C \u0648\u0627\u0636\u062D \u0648\u0648\u0642\u062A \u0643\u0627\u0641\u064D \u0644\u0644\u0627\u0643\u062A\u0634\u0627\u0641 \u0628\u0646\u0641\u0633\u0643.",
+      "Dahab feels different from Egypt\u2019s bigger resort towns: the reef is close to the promenade, the mountains sit behind the hotel, and the pace is slower. It suits travelers who want easy snorkeling, unhurried beach time, and short trips to the Blue Hole or the Lagoon.\nChoose a Dahab trip if you want a mix of relaxation and light adventure, with a clear plan and enough free time to explore on your own."
+    ),
+    bestTime: text(
+      "\u0645\u0646 \u0623\u0643\u062A\u0648\u0628\u0631 \u0625\u0644\u0649 \u0623\u0628\u0631\u064A\u0644 \u0627\u0644\u0637\u0642\u0633 \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u063A\u0637\u0633 \u0648\u0627\u0644\u0645\u0634\u064A. \u0627\u0644\u0635\u064A\u0641 \u062D\u0627\u0631 \u0644\u0643\u0646\u0647 \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u063A\u0648\u0635 \u0641\u064A \u0627\u0644\u0635\u0628\u0627\u062D \u0627\u0644\u0628\u0627\u0643\u0631.",
+      "October to April brings comfortable weather for snorkeling and walking. Summer is hot but works well for early-morning dives."
+    ),
+    highlights: [
+      text("\u0627\u0644\u063A\u0637\u0633 \u0641\u064A \u0627\u0644\u0628\u0644\u0648 \u0647\u0648\u0644 \u0648\u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629", "Snorkeling at the Blue Hole and coral reefs"),
+      text("\u0627\u0644\u0645\u0645\u0634\u0649 \u0627\u0644\u0628\u062D\u0631\u064A \u0648\u0627\u0644\u0645\u0642\u0627\u0647\u064A \u0627\u0644\u0645\u0637\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0628\u062D\u0631", "The seafront promenade and beach caf\xE9s"),
+      text("\u0631\u062D\u0644\u0627\u062A \u0642\u0635\u064A\u0631\u0629 \u0625\u0644\u0649 \u062C\u0628\u0627\u0644 \u0633\u064A\u0646\u0627\u0621 \u0648\u0627\u0644\u0648\u0627\u062D\u0627\u062A \u0627\u0644\u0635\u062D\u0631\u0627\u0648\u064A\u0629", "Short trips into the Sinai mountains and desert oases")
+    ],
+    galleryImageIds: ["gal-1", "gal-3"],
+    relatedTripSlugs: ["dahab-red-sea-escape"]
+  },
+  {
+    slug: "siwa",
+    name: text("\u0633\u064A\u0648\u0629", "Siwa"),
+    summary: text(
+      "\u0648\u0627\u062D\u0629 \u0635\u062D\u0631\u0627\u0648\u064A\u0629 \u0628\u064A\u0646 \u0628\u062D\u064A\u0631\u0627\u062A \u0627\u0644\u0645\u0644\u062D \u0648\u0627\u0644\u0646\u062E\u064A\u0644\u060C \u0644\u0647\u0627 \u062A\u0631\u0627\u062B \u0633\u064A\u0648\u064A \u0645\u0633\u062A\u0642\u0644 \u0648\u0637\u0627\u0628\u0639 \u0647\u0627\u062F\u0626.",
+      "A desert oasis of salt lakes and palm groves with a distinct Siwan heritage."
+    ),
+    description: text(
+      "\u0633\u064A\u0648\u0629 \u0644\u064A\u0633\u062A \u0645\u062C\u0631\u062F \u0645\u062D\u0637\u0629 \u0641\u064A \u0627\u0644\u0635\u062D\u0631\u0627\u0621\u061B \u0647\u064A \u0648\u0627\u062D\u0629 \u0643\u0627\u0645\u0644\u0629 \u0644\u0647\u0627 \u0644\u063A\u062A\u0647\u0627 \u0648\u0639\u0645\u0627\u0631\u062A\u0647\u0627 \u0648\u0645\u0648\u0633\u064A\u0642\u0627\u0647\u0627. \u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u0633\u0628\u0627\u062D\u0629 \u0641\u064A \u0628\u062D\u064A\u0631\u0627\u062A \u0627\u0644\u0645\u0644\u062D\u060C \u0632\u064A\u0627\u0631\u0629 \u0642\u0644\u0639\u0629 \u0634\u0627\u0644\u064A \u0648\u0645\u0639\u0628\u062F \u0622\u0645\u0648\u0646\u060C \u062B\u0645 \u0645\u0634\u0627\u0647\u062F\u0629 \u0627\u0644\u063A\u0631\u0648\u0628 \u0645\u0646 \u0643\u062B\u0628\u0627\u0646 \u0628\u062D\u0631 \u0627\u0644\u0631\u0645\u0627\u0644 \u0627\u0644\u0623\u0639\u0638\u0645.\n\u0627\u0644\u0631\u062D\u0644\u0629 \u062A\u0646\u0627\u0633\u0628 \u0645\u0646 \u064A\u0631\u064A\u062F \u062A\u062C\u0631\u0628\u0629 \u0635\u062D\u0631\u0627\u0648\u064A\u0629 \u0623\u0635\u064A\u0644\u0629 \u0645\u0639 \u0625\u0642\u0627\u0645\u0629 \u0628\u064A\u0626\u064A\u0629 \u0648\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0646\u0638\u0645\u060C \u0628\u0639\u064A\u062F\u0627\u064B \u0639\u0646 \u0631\u062D\u0644\u0627\u062A \u0627\u0644\u0645\u062F\u0646 \u0627\u0644\u0633\u0631\u064A\u0639\u0629.",
+      "Siwa is not just a stop in the desert; it is a complete oasis with its own language, architecture and music. Float in salt lakes, visit Shali Fortress and the Temple of Amun, then watch the sun set over the Great Sand Sea.\nIt suits travelers who want an authentic desert experience with an eco-lodge stay and a well-paced programme, away from fast city itineraries."
+    ),
+    bestTime: text(
+      "\u0645\u0646 \u0623\u0643\u062A\u0648\u0628\u0631 \u0625\u0644\u0649 \u0645\u0627\u0631\u0633 \u0623\u0641\u0636\u0644 \u0648\u0642\u062A \u0644\u0644\u0632\u064A\u0627\u0631\u0629\u061B \u0627\u0644\u0623\u064A\u0627\u0645 \u0645\u0639\u062A\u062F\u0644\u0629 \u0648\u0627\u0644\u0644\u064A\u0627\u0644\u064A \u0628\u0627\u0631\u062F\u0629. \u062A\u062C\u0646\u0628 \u064A\u0648\u0644\u064A\u0648 \u0648\u0623\u063A\u0633\u0637\u0633 \u0641\u064A \u0645\u0646\u062A\u0635\u0641 \u0627\u0644\u0646\u0647\u0627\u0631.",
+      "October to March is the best window, with mild days and cool nights. Avoid midday heat in July and August."
+    ),
+    highlights: [
+      text("\u0633\u0641\u0627\u0631\u064A 4x4 \u0648\u063A\u0631\u0648\u0628 \u0641\u064A \u0628\u062D\u0631 \u0627\u0644\u0631\u0645\u0627\u0644 \u0627\u0644\u0623\u0639\u0638\u0645", "A 4x4 safari and sunset in the Great Sand Sea"),
+      text("\u0627\u0644\u0633\u0628\u0627\u062D\u0629 \u0641\u064A \u0628\u062D\u064A\u0631\u0627\u062A \u0627\u0644\u0645\u0644\u062D \u0648\u0627\u0644\u0639\u064A\u0648\u0646 \u0627\u0644\u0643\u0628\u0631\u064A\u062A\u064A\u0629", "Swimming in salt lakes and warm springs"),
+      text("\u0642\u0644\u0639\u0629 \u0634\u0627\u0644\u064A \u0648\u0645\u0639\u0628\u062F \u0622\u0645\u0648\u0646 \u0648\u062C\u0628\u0644 \u0627\u0644\u0645\u0648\u062A\u0649", "Shali Fortress, the Temple of Amun and the Mountain of the Dead")
+    ],
+    galleryImageIds: ["gal-2", "gal-4"],
+    relatedTripSlugs: ["siwa-oasis-desert-retreat"]
+  },
+  {
+    slug: "alexandria",
+    name: text("\u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "Alexandria"),
+    summary: text(
+      "\u0639\u0631\u0648\u0633 \u0627\u0644\u0628\u062D\u0631 \u0627\u0644\u0645\u062A\u0648\u0633\u0637 \u0628\u0645\u0632\u064A\u062C \u0645\u0646 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0648\u0627\u0644\u0643\u0648\u0631\u0646\u064A\u0634 \u0648\u0627\u0644\u0645\u0642\u0627\u0647\u064A \u0627\u0644\u0642\u062F\u064A\u0645\u0629.",
+      "Egypt\u2019s Mediterranean gateway, mixing history with the Corniche and old caf\xE9s."
+    ),
+    description: text(
+      "\u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0639\u0637\u0644\u0629 \u0642\u0635\u064A\u0631\u0629 \u0645\u062E\u062A\u0644\u0641\u0629: \u0642\u0644\u0639\u0629 \u0642\u0627\u064A\u062A\u0628\u0627\u064A \u0639\u0644\u0649 \u0627\u0644\u0628\u062D\u0631\u060C \u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629\u060C \u0648\u0634\u0648\u0627\u0631\u0639 \u0648\u0633\u0637 \u0627\u0644\u0628\u0644\u062F \u0630\u0627\u062A \u0627\u0644\u0637\u0627\u0628\u0639 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u064A. \u0627\u0644\u0645\u062F\u064A\u0646\u0629 \u0633\u0647\u0644\u0629 \u0627\u0644\u062A\u0646\u0642\u0644 \u0646\u0633\u0628\u064A\u0627\u064B\u060C \u0648\u064A\u0645\u0643\u0646 \u0642\u0636\u0627\u0621 \u064A\u0648\u0645\u064A\u0646 \u0623\u0648 \u062B\u0644\u0627\u062B\u0629 \u0628\u064A\u0646 \u0627\u0644\u0645\u0639\u0627\u0644\u0645 \u0648\u0627\u0644\u0643\u0648\u0631\u0646\u064A\u0634.\n\u0627\u062E\u062A\u0631 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0631\u064A\u062F \u0631\u062D\u0644\u0629 \u062B\u0642\u0627\u0641\u064A\u0629 \u062E\u0641\u064A\u0641\u0629 \u0645\u0639 \u0628\u062D\u0631 \u0648\u0625\u0642\u0627\u0645\u0629 \u0645\u0631\u064A\u062D\u0629\u060C \u062F\u0648\u0646 \u0627\u0644\u062D\u0627\u062C\u0629 \u0625\u0644\u0649 \u0637\u064A\u0631\u0627\u0646 \u0623\u0648 \u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0632\u062F\u062D\u0645.",
+      "Alexandria works well for a short, different break: Qaitbay Citadel on the water, the Bibliotheca Alexandrina, and the unmistakably Mediterranean streets of downtown. The city is relatively easy to navigate, and two or three days are enough to mix landmarks with the Corniche.\nChoose Alexandria for a light cultural trip with sea views and a comfortable stay, without flights or an overloaded schedule."
+    ),
+    bestTime: text(
+      "\u0645\u0646 \u0645\u0627\u0631\u0633 \u0625\u0644\u0649 \u0645\u0627\u064A\u0648 \u0648\u0645\u0646 \u0633\u0628\u062A\u0645\u0628\u0631 \u0625\u0644\u0649 \u0646\u0648\u0641\u0645\u0628\u0631 \u0623\u0641\u0636\u0644 \u062F\u0631\u062C\u0627\u062A \u062D\u0631\u0627\u0631\u0629. \u0627\u0644\u0635\u064A\u0641 \u0645\u0632\u062F\u062D\u0645 \u0644\u0643\u0646\u0647 \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u0628\u062D\u0631.",
+      "March to May and September to November bring the most comfortable temperatures. Summer is busier but good for the sea."
+    ),
+    highlights: [
+      text("\u0642\u0644\u0639\u0629 \u0642\u0627\u064A\u062A\u0628\u0627\u064A \u0648\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "Qaitbay Citadel and the Bibliotheca Alexandrina"),
+      text("\u063A\u0631\u0648\u0628 \u0639\u0644\u0649 \u0643\u0648\u0631\u0646\u064A\u0634 \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629", "Sunset along the Alexandria Corniche"),
+      text("\u0645\u0642\u0627\u0647\u064A \u0648\u0633\u0637 \u0627\u0644\u0628\u0644\u062F \u0648\u0627\u0644\u0645\u0637\u0628\u062E \u0627\u0644\u0633\u0643\u0646\u062F\u0631\u064A", "Downtown caf\xE9s and Alexandrian food")
+    ],
+    galleryImageIds: ["gal-5"],
+    relatedTripSlugs: ["alexandria-coastal-heritage"]
+  },
+  {
+    slug: "nuweiba",
+    name: text("\u0646\u0648\u064A\u0628\u0639", "Nuweiba"),
+    summary: text(
+      "\u0633\u0627\u062D\u0644 \u0647\u0627\u062F\u0626 \u0639\u0644\u0649 \u062E\u0644\u064A\u062C \u0627\u0644\u0639\u0642\u0628\u0629 \u0628\u0645\u062E\u064A\u0645\u0627\u062A \u0628\u0633\u064A\u0637\u0629 \u0648\u0634\u0639\u0627\u0628 \u0645\u0631\u062C\u0627\u0646\u064A\u0629 \u0642\u0631\u064A\u0628\u0629 \u0645\u0646 \u0627\u0644\u0634\u0627\u0637\u0626.",
+      "A quiet Gulf of Aqaba coast with simple camps and reefs close to the shore."
+    ),
+    description: text(
+      "\u0646\u0648\u064A\u0628\u0639 \u0647\u064A \u0627\u0644\u0648\u062C\u0647\u0629 \u0644\u0645\u0646 \u064A\u0631\u064A\u062F \u0627\u0644\u0628\u062D\u0631 \u0628\u062F\u0648\u0646 \u0635\u062E\u0628. \u0627\u0644\u0634\u0627\u0637\u0626 \u0637\u0648\u064A\u0644 \u0648\u0627\u0644\u062C\u0628\u0627\u0644 \u062A\u0642\u062A\u0631\u0628 \u0645\u0646 \u0627\u0644\u0645\u0627\u0621\u060C \u0648\u0627\u0644\u0645\u062E\u064A\u0645\u0627\u062A \u0627\u0644\u0628\u0633\u064A\u0637\u0629 \u0647\u064A \u062C\u0632\u0621 \u0645\u0646 \u0627\u0644\u062A\u062C\u0631\u0628\u0629. \u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629 \u0642\u0631\u064A\u0628\u0629 \u062C\u062F\u0627\u064B \u0645\u0646 \u0627\u0644\u0633\u0627\u062D\u0644\u060C \u0645\u0627 \u064A\u062C\u0639\u0644 \u0627\u0644\u0633\u0628\u0627\u062D\u0629 \u0648\u0627\u0644\u063A\u0637\u0633 \u0645\u0646 \u0627\u0644\u0634\u0627\u0637\u0626 \u0645\u0645\u062A\u0639\u064A\u0646.\n\u0627\u0644\u0631\u062D\u0644\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0645\u0646 \u064A\u0641\u0636\u0644 \u0627\u0644\u0647\u062F\u0648\u0621 \u0648\u0627\u0644\u0637\u0628\u064A\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0641\u0646\u0627\u062F\u0642 \u0627\u0644\u0643\u0628\u064A\u0631\u0629\u060C \u0645\u0639 \u0625\u0645\u0643\u0627\u0646\u064A\u0629 \u0632\u064A\u0627\u0631\u0629 \u0645\u0648\u0627\u0642\u0639 \u0642\u0631\u064A\u0628\u0629 \u0641\u064A \u062C\u0646\u0648\u0628 \u0633\u064A\u0646\u0627\u0621.",
+      "Nuweiba is for travelers who want the sea without the crowds. The beach is long, the mountains come close to the water, and simple camps are part of the experience. Reefs sit close to the shore, making swimming and snorkeling from the beach easy.\nIt suits travelers who prefer calm and nature over large resorts, with nearby South Sinai sites within reach."
+    ),
+    bestTime: text(
+      "\u0645\u0646 \u0623\u0643\u062A\u0648\u0628\u0631 \u0625\u0644\u0649 \u0623\u0628\u0631\u064A\u0644 \u0627\u0644\u0637\u0642\u0633 \u0644\u0637\u064A\u0641 \u0648\u0627\u0644\u0644\u064A\u0627\u0644\u064A \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0645\u062E\u064A\u0645\u0627\u062A. \u0627\u0644\u0635\u064A\u0641 \u062D\u0627\u0631 \u0644\u0643\u0646 \u0627\u0644\u0628\u062D\u0631 \u0647\u0627\u062F\u0626.",
+      "October to April is mild and good for camp evenings. Summer is hot, though the sea stays calm."
+    ),
+    highlights: [
+      text("\u063A\u0637\u0633 \u0645\u0646 \u0627\u0644\u0634\u0627\u0637\u0626 \u0639\u0644\u0649 \u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0642\u0631\u064A\u0628\u0629", "Shore snorkeling on nearby reefs"),
+      text("\u0644\u064A\u0627\u0644\u064A \u0627\u0644\u0645\u062E\u064A\u0645\u0627\u062A \u0648\u0627\u0644\u0647\u062F\u0648\u0621 \u0628\u0639\u064A\u062F\u0627\u064B \u0639\u0646 \u0627\u0644\u0645\u062F\u0646", "Camp nights and quiet away from the cities"),
+      text("\u0625\u0637\u0644\u0627\u0644\u0627\u062A \u062C\u0628\u0627\u0644 \u0633\u064A\u0646\u0627\u0621 \u0639\u0644\u0649 \u0627\u0644\u0645\u064A\u0627\u0647", "Sinai mountain views over the water")
+    ],
+    galleryImageIds: ["gal-6"]
+  },
+  {
+    slug: "hurghada",
+    name: text("\u0627\u0644\u063A\u0631\u062F\u0642\u0629", "Hurghada"),
+    summary: text(
+      "\u0645\u062F\u064A\u0646\u0629 \u0645\u0646\u062A\u062C\u0639\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u0628\u062D\u0631 \u0627\u0644\u0623\u062D\u0645\u0631 \u0645\u0639 \u0631\u062D\u0644\u0627\u062A \u0628\u062D\u0631\u064A\u0629 \u0648\u062C\u0632\u0631 \u0648\u0634\u0639\u0627\u0628 \u0645\u0631\u062C\u0627\u0646\u064A\u0629.",
+      "A Red Sea resort city with boat trips, islands and coral reefs."
+    ),
+    description: text(
+      "\u0627\u0644\u063A\u0631\u062F\u0642\u0629 \u0648\u062C\u0647\u0629 \u0633\u0647\u0644\u0629 \u0644\u0644\u0628\u062D\u0631: \u0641\u0646\u0627\u062F\u0642 \u0643\u062B\u064A\u0631\u0629\u060C \u0631\u062D\u0644\u0627\u062A \u064A\u0648\u0645\u064A\u0629 \u0628\u0627\u0644\u0642\u0627\u0631\u0628\u060C \u0648\u062C\u0632\u0631 \u0642\u0631\u064A\u0628\u0629 \u0645\u062B\u0644 \u062C\u0641\u062A\u0648\u0646 \u0648\u0623\u0648\u0631\u0627\u0646\u062C \u0628\u0627\u064A. \u062A\u0646\u0627\u0633\u0628 \u0627\u0644\u0639\u0627\u0626\u0644\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0631\u064A\u062F \u0628\u0631\u0646\u0627\u0645\u062C\u0627\u064B \u0645\u0631\u064A\u062D\u0627\u064B \u0645\u0639 \u0623\u0646\u0634\u0637\u0629 \u0628\u062D\u0631\u064A\u0629 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629.\n\u064A\u0645\u0643\u0646 \u0627\u0644\u062C\u0645\u0639 \u0628\u064A\u0646 \u0627\u0644\u0627\u0633\u062A\u0631\u062E\u0627\u0621 \u0641\u064A \u0627\u0644\u0645\u0646\u062A\u062C\u0639 \u0648\u0631\u062D\u0644\u0629 \u063A\u0637\u0633 \u0623\u0648 \u0633\u0641\u0627\u0631\u064A\u060C \u0648\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0641\u0646\u062F\u0642 \u062D\u0633\u0628 \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629.",
+      "Hurghada is an easy Red Sea choice: plenty of hotels, daily boat trips, and nearby islands such as Giftun and Orange Bay. It suits families and groups who want a comfortable base with optional water activities.\nCombine resort downtime with a snorkeling or safari day, and choose the hotel level that fits your budget."
+    ),
+    bestTime: text(
+      "\u0627\u0644\u0628\u062D\u0631 \u062C\u064A\u062F \u0637\u0648\u0627\u0644 \u0627\u0644\u0639\u0627\u0645 \u062A\u0642\u0631\u064A\u0628\u0627\u064B. \u0645\u0627\u0631\u0633 \u0625\u0644\u0649 \u0645\u0627\u064A\u0648 \u0648\u0633\u0628\u062A\u0645\u0628\u0631 \u0625\u0644\u0649 \u0646\u0648\u0641\u0645\u0628\u0631 \u0623\u0641\u0636\u0644 \u0644\u0644\u063A\u0637\u0633 \u0648\u0627\u0644\u0631\u062D\u0644\u0627\u062A \u0627\u0644\u0628\u062D\u0631\u064A\u0629.",
+      "The sea is good most of the year. March to May and September to November are best for diving and boat trips."
+    ),
+    highlights: [
+      text("\u0631\u062D\u0644\u0627\u062A \u0627\u0644\u0642\u0648\u0627\u0631\u0628 \u0625\u0644\u0649 \u062C\u0641\u062A\u0648\u0646 \u0648\u0623\u0648\u0631\u0627\u0646\u062C \u0628\u0627\u064A", "Boat trips to Giftun and Orange Bay"),
+      text("\u063A\u0637\u0633 \u0648\u0633\u0646\u0648\u0631\u0643\u0644\u064A\u0646\u062C \u0639\u0644\u0649 \u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629", "Diving and snorkeling on coral reefs"),
+      text("\u0645\u0646\u062A\u062C\u0639\u0627\u062A \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0639\u0627\u0626\u0644\u0627\u062A", "Family-friendly resorts")
+    ],
+    galleryImageIds: []
+  },
+  {
+    slug: "sharm-el-sheikh",
+    name: text("\u0634\u0631\u0645 \u0627\u0644\u0634\u064A\u062E", "Sharm El Sheikh"),
+    summary: text(
+      "\u0648\u062C\u0647\u0629 \u063A\u0648\u0635 \u0639\u0627\u0644\u0645\u064A\u0629 \u0639\u0644\u0649 \u062E\u0644\u064A\u062C \u0627\u0644\u0639\u0642\u0628\u0629\u060C \u0642\u0631\u064A\u0628\u0629 \u0645\u0646 \u0631\u0623\u0633 \u0645\u062D\u0645\u062F \u0648\u0645\u062D\u0645\u064A\u0627\u062A\u0647 \u0627\u0644\u0628\u062D\u0631\u064A\u0629.",
+      "A world-class diving destination on the Gulf of Aqaba, close to Ras Mohammed."
+    ),
+    description: text(
+      "\u0634\u0631\u0645 \u0627\u0644\u0634\u064A\u062E \u0645\u0639\u0631\u0648\u0641\u0629 \u0628\u0634\u0639\u0627\u0628\u0647\u0627 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629 \u0648\u0645\u062D\u0645\u064A\u0629 \u0631\u0623\u0633 \u0645\u062D\u0645\u062F. \u062A\u0646\u0627\u0633\u0628 \u0627\u0644\u063A\u0648\u0627\u0635\u064A\u0646 \u0648\u0627\u0644\u0645\u0647\u062A\u0645\u064A\u0646 \u0628\u0627\u0644\u0628\u062D\u0631\u060C \u0648\u0643\u0630\u0644\u0643 \u0627\u0644\u0639\u0627\u0626\u0644\u0627\u062A \u0627\u0644\u062A\u064A \u062A\u0631\u064A\u062F \u0645\u0646\u062A\u062C\u0639\u0627\u064B \u0645\u0631\u064A\u062D\u0627\u064B \u0645\u0639 \u0623\u0646\u0634\u0637\u0629 \u0645\u062A\u0646\u0648\u0639\u0629.\n\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0627\u0644\u0645\u0639\u062A\u0627\u062F \u064A\u062C\u0645\u0639 \u0628\u064A\u0646 \u064A\u0648\u0645 \u0628\u062D\u0631\u064A\u060C \u0648\u0642\u062A \u062D\u0631 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0637\u0626\u060C \u0648\u0632\u064A\u0627\u0631\u0629 \u0644\u0623\u0633\u0648\u0627\u0642 \u0623\u0648 \u0645\u062D\u0645\u064A\u0629 \u062D\u0633\u0628 \u0627\u0644\u0645\u0648\u0633\u0645. \u0627\u062E\u062A\u0631 \u0627\u0644\u0631\u062D\u0644\u0629 \u062D\u0633\u0628 \u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u063A\u0648\u0635 \u0627\u0644\u0630\u064A \u062A\u0631\u064A\u062F\u0647.",
+      "Sharm El Sheikh is known for its reefs and the Ras Mohammed marine park. It suits divers and sea lovers, as well as families who want a comfortable resort with varied activities.\nA typical trip mixes a boat day, free beach time, and a market or nature visit depending on the season. Choose the trip that matches the level of diving you want."
+    ),
+    bestTime: text(
+      "\u0645\u0646 \u0645\u0627\u0631\u0633 \u0625\u0644\u0649 \u0645\u0627\u064A\u0648 \u0648\u0645\u0646 \u0633\u0628\u062A\u0645\u0628\u0631 \u0625\u0644\u0649 \u0646\u0648\u0641\u0645\u0628\u0631 \u0623\u0641\u0636\u0644 \u0644\u0644\u063A\u0637\u0633. \u0627\u0644\u0634\u062A\u0627\u0621 \u0623\u0643\u062B\u0631 \u0647\u062F\u0648\u0621\u0627\u064B \u0648\u0623\u0642\u0644 \u0627\u0632\u062F\u062D\u0627\u0645\u0627\u064B.",
+      "March to May and September to November are best for diving. Winter is quieter and less crowded."
+    ),
+    highlights: [
+      text("\u0627\u0644\u063A\u0637\u0633 \u0641\u064A \u0631\u0623\u0633 \u0645\u062D\u0645\u062F \u0648\u0627\u0644\u0634\u0639\u0627\u0628 \u0627\u0644\u0645\u0631\u062C\u0627\u0646\u064A\u0629", "Diving at Ras Mohammed and the coral reefs"),
+      text("\u0631\u062D\u0644\u0627\u062A \u0628\u062D\u0631\u064A\u0629 \u0625\u0644\u0649 \u062C\u0632\u0631 \u062E\u0644\u064A\u062C \u0627\u0644\u0639\u0642\u0628\u0629", "Boat trips around the Gulf of Aqaba"),
+      text("\u0645\u0646\u062A\u062C\u0639\u0627\u062A \u0648\u0634\u0648\u0627\u0637\u0626 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0639\u0627\u0626\u0644\u0627\u062A", "Family-friendly resorts and beaches")
+    ],
+    galleryImageIds: []
+  }
+];
+function getDestinationGuide(slug) {
+  return destinationGuides.find((guide) => guide.slug === slug) ?? null;
+}
+var destinationGuideSlugs = destinationGuides.map((guide) => guide.slug);
+
 // server/seo.ts
 function getSiteOrigin(req) {
   const configured = process.env.APP_URL || process.env.VITE_SITE_URL;
@@ -3391,6 +3981,20 @@ function handleSitemapXml(req, res) {
         `  <url>
     <loc>${escapeXml(loc)}</loc>
     <lastmod>${escapeXml(trip.updatedAt)}</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="${escapeXml(`${origin}/ar${p}`)}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${origin}/en${p}`)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/ar${p}`)}" />
+  </url>`
+      );
+    }
+  }
+  for (const slug of destinationGuideSlugs) {
+    const p = `/destinations/${encodeURIComponent(slug)}`;
+    for (const locale of ["ar", "en"]) {
+      const loc = `${origin}/${locale}${p}`;
+      urls.push(
+        `  <url>
+    <loc>${escapeXml(loc)}</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="${escapeXml(`${origin}/ar${p}`)}" />
     <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${origin}/en${p}`)}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/ar${p}`)}" />
@@ -3482,6 +4086,8 @@ function createApp() {
           console.error("[html-shell] trip lookup failed:", error);
         }
       }
+      const destinationMatch = /^\/(?:ar|en)\/destinations\/([^/]+)\/?$/.exec(req.path);
+      const destinationGuide = destinationMatch ? getDestinationGuide(decodeURIComponent(destinationMatch[1])) : null;
       const rendered = safeRenderShell({
         template,
         locale,
@@ -3489,11 +4095,16 @@ function createApp() {
         path: req.path,
         landing,
         trip,
+        destinationGuide,
         supabaseOrigin: isSupabaseConfigured() ? getSupabaseUrl() : null
       });
       if (!rendered.injected) {
         servePlainShell(res, template);
         return;
+      }
+      if (destinationMatch && !destinationGuide) {
+        res.status(404);
+        res.setHeader("X-Robots-Tag", "noindex");
       }
       res.setHeader("Cache-Control", HTML_CACHE_CONTROL);
       res.type("html").send(rendered.html);
@@ -3514,16 +4125,36 @@ function createApp() {
       next(err);
       return;
     }
-    console.error("[server] Unhandled request error:", err);
-    const message = err instanceof Error ? err.message : "Unexpected server error";
+    const status = apiErrorStatus(err);
+    if (status >= 500) {
+      console.error("[server] Unhandled request error:", err);
+    } else {
+      console.warn(`[server] Rejected request (${status}) on ${req.method} ${req.path}`);
+    }
     if (req.path.startsWith("/api")) {
       res.setHeader("Cache-Control", "no-store");
-      res.status(500).json({ error: "\u062D\u062F\u062B \u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u062E\u0627\u062F\u0645. \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.", detail: message });
+      res.status(status).json({ error: apiErrorMessage(status) });
     } else {
-      res.status(500).type("text/plain").send("Internal Server Error");
+      res.status(status).type("text/plain").send(status >= 500 ? "Internal Server Error" : "Bad Request");
     }
   });
   return app2;
+}
+function apiErrorStatus(err) {
+  const source = err;
+  const raw = source?.status ?? source?.statusCode;
+  const value = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isInteger(value) || value < 400 || value > 599) return 500;
+  return value;
+}
+function apiErrorMessage(status) {
+  if (status === 413) return "\u062D\u062C\u0645 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0631\u0633\u0644\u0629 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0645\u0633\u0645\u0648\u062D.";
+  if (status === 400) return "\u0628\u064A\u0627\u0646\u0627\u062A \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629.";
+  if (status === 401) return "\u063A\u064A\u0631 \u0645\u0635\u0631\u062D. \u064A\u0631\u062C\u0649 \u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644.";
+  if (status === 403) return "\u063A\u064A\u0631 \u0645\u0633\u0645\u0648\u062D \u0628\u0647\u0630\u0627 \u0627\u0644\u0637\u0644\u0628.";
+  if (status === 404) return "\u0627\u0644\u0639\u0646\u0635\u0631 \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F.";
+  if (status === 429) return "\u0637\u0644\u0628\u0627\u062A \u0643\u062B\u064A\u0631\u0629 \u062C\u062F\u0627\u064B. \u062D\u0627\u0648\u0644 \u0628\u0639\u062F \u0642\u0644\u064A\u0644.";
+  return "\u062D\u062F\u062B \u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u062E\u0627\u062F\u0645. \u062D\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649.";
 }
 function isHtmlRoute(path4) {
   return /^\/($|ar(\/|$)|en(\/|$))/.test(path4);

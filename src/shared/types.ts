@@ -89,6 +89,17 @@ export interface WhyUsItem {
   body: LocalizedText;
 }
 
+export type GuideScriptKey =
+  | 'welcome'
+  | 'trips'
+  | 'whyUs'
+  | 'reviews'
+  | 'gallery'
+  | 'contact'
+  | 'about';
+
+export type GuideScripts = Record<GuideScriptKey, LocalizedText>;
+
 export interface SiteSettings {
   id: string;
   companyName: LocalizedText;
@@ -123,6 +134,9 @@ export interface SiteSettings {
   galleryTitle: LocalizedText;
   contactIntro: LocalizedText;
   footerTagline: LocalizedText;
+  guideEnabled: boolean;
+  guideName: LocalizedText;
+  guideScripts: GuideScripts;
 }
 
 export interface HeroImageRecord {

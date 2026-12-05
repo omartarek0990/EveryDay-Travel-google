@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { useAdminAuth } from '../../components/admin/AdminAuthContext';
+import { GuidePreviewButton } from '../../components/admin/GuidePreviewButton';
 import { ImageUploader } from '../../components/admin/ImageUploader';
 import { LocalizedField } from '../../components/admin/LocalizedField';
 import { StickySaveBar } from '../../components/admin/StickySaveBar';
@@ -10,9 +11,10 @@ import {
   formatLocalEgyptianPhone,
   httpsUrlSchema,
 } from '../../shared/schemas';
-import type { ImageRecord, LocalizedText } from '../../shared/types';
+import { GUIDE_SCRIPT_KEYS, GUIDE_SCRIPT_LABELS, resolveGuideName, resolveGuideScripts } from '../../shared/guide';
+import type { GuideScripts, ImageRecord, LocalizedText } from '../../shared/types';
 
-type TabKey = 'company' | 'contact' | 'social' | 'about' | 'seo';
+type TabKey = 'company' | 'contact' | 'social' | 'about' | 'seo' | 'guide';
 
 export function AdminSettingsPage() {
   const { adminData, adminFetch, refreshAdminData } = useAdminAuth();
@@ -53,6 +55,11 @@ export function AdminSettingsPage() {
   const [contactIntro, setContactIntro] = useState<LocalizedText>({ ar: '', en: '', enManual: false });
   const [footerTagline, setFooterTagline] = useState<LocalizedText>({ ar: '', en: '', enManual: false });
 
+  // Talking pin guide
+  const [guideEnabled, setGuideEnabled] = useState(true);
+  const [guideName, setGuideName] = useState<LocalizedText>({ ar: '', en: '', enManual: false });
+  const [guideScripts, setGuideScripts] = useState<GuideScripts>(() => resolveGuideScripts(null));
+
   const loadFromAdminData = () => {
     if (!adminData) return;
     const s = adminData.settings;
@@ -77,6 +84,9 @@ export function AdminSettingsPage() {
     setGalleryTitle(s.galleryTitle);
     setContactIntro(s.contactIntro);
     setFooterTagline(s.footerTagline);
+    setGuideEnabled(s.guideEnabled !== false);
+    setGuideName(resolveGuideName(s.guideName));
+    setGuideScripts(resolveGuideScripts(s.guideScripts));
     setFieldErrors({});
     setIsDirty(false);
   };
@@ -144,6 +154,9 @@ export function AdminSettingsPage() {
           galleryTitle,
           contactIntro,
           footerTagline,
+          guideEnabled,
+          guideName,
+          guideScripts,
           forceTranslateFields,
         }),
       });
@@ -176,6 +189,7 @@ export function AdminSettingsPage() {
     { key: 'social', label: 'السوشيال ميديا' },
     { key: 'about', label: 'صفحة من نحن' },
     { key: 'seo', label: 'SEO والنصوص العامة' },
+    { key: 'guide', label: 'المرشد' },
   ];
 
   return (
@@ -507,6 +521,67 @@ export function AdminSettingsPage() {
               failed={failedSet.has('footerTagline')}
               onRetryTranslate={() => handleSave(['footerTagline'])}
             />
+          </div>
+        )}
+
+        {activeTab === 'guide' && (
+          <div className="space-y-6">
+            <div className="rounded-2xl border border-border bg-surface-alt p-4">
+              <label className="flex cursor-pointer items-start justify-between gap-4">
+                <span>
+                  <span className="block text-sm font-semibold text-ink">تشغيل المرشد الناطق</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted">
+                    يظهر زر الدبوس أسفل بداية الصفحة بعد اكتمال التحميل. لا يعمل إلا بعد أول لمسة
+                    من الزائر (قاعدة المتصفحات المانعة للصوت التلقائي).
+                  </span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={guideEnabled}
+                  onChange={(e) => {
+                    setGuideEnabled(e.target.checked);
+                    setIsDirty(true);
+                  }}
+                  className="mt-1 h-5 w-5 shrink-0 accent-brand-600"
+                />
+              </label>
+            </div>
+
+            <LocalizedField
+              label="اسم المرشد"
+              value={guideName}
+              onChange={(v) => {
+                setGuideName(v);
+                setIsDirty(true);
+              }}
+              translating={saving}
+              failed={failedSet.has('guideName')}
+              onRetryTranslate={() => handleSave(['guideName'])}
+            />
+
+            {GUIDE_SCRIPT_KEYS.map((key) => {
+              const label = GUIDE_SCRIPT_LABELS[key];
+              return (
+                <div key={key} className="space-y-2">
+                  <LocalizedField
+                    label={`نص ${label.ar}`}
+                    value={guideScripts[key]}
+                    multiline
+                    rows={3}
+                    onChange={(v) => {
+                      setGuideScripts((prev) => ({ ...prev, [key]: v }));
+                      setIsDirty(true);
+                    }}
+                    translating={saving}
+                    failed={failedSet.has(`guideScripts.${key}`)}
+                    onRetryTranslate={() => handleSave([`guideScripts.${key}`])}
+                  />
+                  <div className="flex justify-end">
+                    <GuidePreviewButton text={guideScripts[key].ar} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

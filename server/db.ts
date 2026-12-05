@@ -14,6 +14,12 @@ import type {
 } from '../src/shared/types.ts';
 import { getSupabaseAdmin, supabaseAbortSignal } from './supabase.ts';
 import { getTripDiscovery } from '../src/data/discovery.ts';
+import {
+  DEFAULT_GUIDE_NAME,
+  DEFAULT_GUIDE_SCRIPTS,
+  resolveGuideName,
+  resolveGuideScripts,
+} from '../src/shared/guide.ts';
 
 const CACHE_TTL_MS = 1_000;
 
@@ -247,6 +253,9 @@ export function createSeedDatabase(): ContentDatabaseSchema {
       en: 'everyDay Travel Agency, trips across Egypt',
       enManual: true,
     },
+    guideEnabled: true,
+    guideName: DEFAULT_GUIDE_NAME,
+    guideScripts: DEFAULT_GUIDE_SCRIPTS,
   };
 
   const heroImages: HeroImageRecord[] = [
@@ -679,6 +688,9 @@ function toSnakeSettings(settings: SiteSettings) {
     gallery_title: settings.galleryTitle,
     contact_intro: settings.contactIntro,
     footer_tagline: settings.footerTagline,
+    guide_enabled: settings.guideEnabled,
+    guide_name: settings.guideName,
+    guide_scripts: settings.guideScripts,
   };
 }
 
@@ -717,6 +729,9 @@ function fromSnakeSettings(row: DbRow): SiteSettings {
     galleryTitle: asJson(row.gallery_title, { ar: '', en: '', enManual: false }),
     contactIntro: asJson(row.contact_intro, { ar: '', en: '', enManual: false }),
     footerTagline: asJson(row.footer_tagline, { ar: '', en: '', enManual: false }),
+    guideEnabled: asBoolean(row.guide_enabled, true),
+    guideName: resolveGuideName(row.guide_name),
+    guideScripts: resolveGuideScripts(row.guide_scripts),
   };
 }
 

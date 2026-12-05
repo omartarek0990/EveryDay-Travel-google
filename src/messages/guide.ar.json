@@ -1,0 +1,17 @@
+{
+  "intro": "{title}، رحلة إلى {destination}.",
+  "introNoDestination": "رحلة {title}.",
+  "duration": "مدة الرحلة {duration}.",
+  "priceStarting": "تبدأ من {price}{unit}.",
+  "price": "سعر الرحلة {price}{unit}.",
+  "priceMissing": "اسألنا عن السعر من زر واتساب.",
+  "features": "تشمل الرحلة: {list}.",
+  "itinerary": "البرنامج: {list}.",
+  "moreDays": "الباقي من البرنامج: {days}.",
+  "activities": "أنشطة اختيارية: {list}.",
+  "free": "مجاني",
+  "extra": "بمصاريف إضافية",
+  "closing": "للحجز كلمنا على واتساب من الزر الأخضر.",
+  "perPerson": "للفرد",
+  "perTrip": "للرحلة"
+}

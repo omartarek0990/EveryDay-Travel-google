@@ -1,0 +1,225 @@
+/* Talking pin guide — all styles live in the lazy chunk, not the main bundle. */
+.ed-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  --ed-brand: #c4500e;
+  --ed-ink: #231a12;
+  --ed-surface: #ffffff;
+  --ed-border: #e8dfd3;
+}
+
+.ed-guide button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.ed-guide button:focus-visible {
+  outline: 2px solid var(--ed-ink);
+  outline-offset: 2px;
+}
+
+.ed-guide__bubble {
+  pointer-events: auto;
+  position: absolute;
+  inset-inline-start: 1rem;
+  bottom: 5.75rem;
+  width: min(21rem, calc(100vw - 2rem));
+  padding: 0.9rem 1rem 0.85rem;
+  border: 1px solid var(--ed-border);
+  border-radius: 1rem;
+  background: var(--ed-surface);
+  color: var(--ed-ink);
+  box-shadow: 0 12px 32px rgba(35, 26, 18, 0.18);
+  text-align: start;
+  animation: ed-guide-pop 160ms ease-out;
+}
+
+.ed-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.ed-guide__name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ed-guide__caption {
+  margin: 0;
+  max-height: 40vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.ed-guide__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.ed-guide__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--ed-brand);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ed-guide__action:hover {
+  background: #a8420b;
+}
+
+.ed-guide__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--ed-border);
+  border-radius: 0.65rem;
+  background: #faf6f0;
+  color: var(--ed-ink);
+}
+
+.ed-guide__icon:hover {
+  background: #fce9d9;
+  color: var(--ed-brand);
+}
+
+.ed-guide__icon--quiet {
+  border-color: transparent;
+  background: transparent;
+  width: 2rem;
+  height: 2rem;
+}
+
+.ed-guide__icon--close {
+  margin-inline-start: auto;
+}
+
+.ed-guide__icon svg,
+.ed-guide__action svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ed-guide__note {
+  font-size: 0.75rem;
+  color: #6b5e52;
+  flex: 1 1 8rem;
+}
+
+.ed-guide__pin-wrap {
+  pointer-events: auto;
+  position: absolute;
+  inset-inline-start: 1.25rem;
+  bottom: 1.25rem;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.ed-guide__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 2px solid var(--ed-brand);
+  opacity: 0;
+  animation: ed-guide-ripple 2.8s ease-out infinite;
+}
+
+.ed-guide__pin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ed-brand);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(196, 80, 14, 0.35);
+  animation: ed-guide-bob 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ed-guide__pin:focus-visible {
+  outline-color: #fff;
+  outline-offset: 3px;
+}
+
+.ed-guide__pin:hover {
+  background: #a8420b;
+}
+
+.ed-guide__pin svg {
+  width: 1.35rem;
+  height: 1.6rem;
+}
+
+@keyframes ed-guide-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ed-guide-ripple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes ed-guide-pop {
+  from {
+    transform: translateY(6px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-guide__pin {
+    animation: none;
+    will-change: auto;
+  }
+  .ed-guide__ripple {
+    animation: none;
+    opacity: 0;
+  }
+  .ed-guide__bubble {
+    animation: none;
+  }
+}
